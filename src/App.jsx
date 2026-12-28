@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { HeroConsole } from './components/HeroConsole.jsx';
 import { PerformanceSection } from './components/PerformanceSection.jsx';
 import { AssistantView } from './components/AssistantView.jsx';
@@ -6,20 +6,19 @@ import { KnowledgeBaseView } from './components/KnowledgeBaseView.jsx';
 import { PrivacyPolicyView } from './components/PrivacyPolicyView.jsx';
 import { TermsView } from './components/TermsView.jsx';
 import { DomainSettingsModal } from './components/DomainSettingsModal.jsx';
-import { LenisProvider } from './components/smooth/LenisProvider.jsx';
+import { LenisProvider, useLenisScroll, useLenisControls } from './components/smooth/LenisProvider.jsx';
 import { CommandPalette } from './components/ui/CommandPalette.jsx';
 import { TelemetryStatusBar } from './components/ui/TelemetryStatusBar.jsx';
-import { Search, Command } from 'lucide-react';
+import { Button } from './components/ui/Button.jsx';
 import { ragEngine } from './services/ragEngine.js';
-import { 
-  Scale, 
-  Globe, 
-  Database, 
-  ShieldCheck, 
-  FileCheck, 
-  Cpu, 
-  MessageSquare, 
-  ArrowRight,
+import { animatePanelEntrance } from './utils/motion.js';
+import {
+  Scale,
+  Globe,
+  Database,
+  Cpu,
+  MessageSquare,
+  Search,
   Menu,
   X,
   Sun,
@@ -27,8 +26,36 @@ import {
 } from 'lucide-react';
 import { useTheme } from './context/ThemeContext.jsx';
 
-export function App() {
+const ScrollProgressLine = () => {
+  const barRef = useRef(null);
+
+  const handleScroll = useCallback(({ progress }) => {
+    if (barRef.current) {
+      barRef.current.style.transform = `scaleX(${Math.min(1, Math.max(0, progress || 0))})`;
+    }
+  }, []);
+
+  useLenisScroll(handleScroll);
+
+  return (
+    <div
+      aria-hidden="true"
+      className="absolute bottom-0 left-0 right-0 h-[2px] bg-transparent pointer-events-none overflow-hidden"
+    >
+      <div
+        ref={barRef}
+        className="h-full w-full origin-left bg-gradient-to-r from-blue-600 via-cyan-500 to-emerald-500"
+        style={{ transform: 'scaleX(0)' }}
+      />
+    </div>
+  );
+};
+
+const AppShell = () => {
   const { isDark, toggleTheme } = useTheme();
+  const { scrollTo } = useLenisControls();
+  const mainRef = useRef(null);
+
   const [currentView, setCurrentView] = useState('overview'); // 'overview' | 'assistant' | 'performance' | 'knowledge' | 'privacy' | 'terms'
   const [docCount, setDocCount] = useState(ragEngine.getAllDocuments().length);
   const [isDomainModalOpen, setIsDomainModalOpen] = useState(false);
@@ -39,6 +66,18 @@ export function App() {
   const [currentDomain, setCurrentDomain] = useState(() => {
     return localStorage.getItem('legal_rag_custom_domain') || 'legal-rag.internal';
   });
+
+  const navigateTo = useCallback((view) => {
+    setCurrentView(view);
+    setMobileMenuOpen(false);
+    scrollTo(0, { immediate: true });
+  }, [scrollTo]);
+
+  useEffect(() => {
+    if (mainRef.current) {
+      animatePanelEntrance(mainRef.current, { yOffset: 6, scaleFrom: 1, duration: 240 });
+    }
+  }, [currentView]);
 
   const handleSaveDomain = (newDomain) => {
     setCurrentDomain(newDomain);
@@ -51,287 +90,243 @@ export function App() {
 
   const handleSelectQueryFromHero = (queryText) => {
     setSelectedScenarioQuery(queryText);
-    setCurrentView('assistant');
+    navigateTo('assistant');
   };
 
+  const navItems = [
+    { id: 'overview', label: 'Overview' },
+    { id: 'assistant', label: 'Agent Workspace', icon: MessageSquare },
+    { id: 'performance', label: 'Architecture', icon: Cpu },
+    { id: 'knowledge', label: 'Corpus', icon: Database, badge: docCount },
+    { id: 'privacy', label: 'Privacy' },
+    { id: 'terms', label: 'Terms' }
+  ];
+
   return (
-    <LenisProvider>
-      <div className={`min-h-screen relative font-sans selection:bg-blue-600 selection:text-white flex flex-col transition-colors duration-200 ${
-      isDark ? 'bg-[#080c14] text-slate-100' : 'bg-[#f8fafc] text-slate-900'
-    }`}>
-      
-      {/* Subtle ambient micro-pattern to break digital flatness */}
-      <div 
+    <div className="min-h-screen relative font-sans flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)] transition-colors duration-200">
+      {/* Skip to content link for keyboard navigation */}
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[var(--z-toast)] focus:px-3.5 focus:py-2 focus:rounded-md focus:bg-blue-700 focus:text-white focus:text-xs focus:font-semibold focus:shadow-lg"
+      >
+        Skip to main content
+      </a>
+
+      {/* Subtle ambient micro-grid */}
+      <div
         aria-hidden="true"
-        className="fixed inset-0 pointer-events-none z-0 opacity-[0.035] dark:opacity-[0.05]"
+        className="fixed inset-0 pointer-events-none z-0 opacity-[0.03] dark:opacity-[0.045]"
         style={{
-          backgroundImage: `radial-gradient(currentColor 1px, transparent 1px)`,
+          backgroundImage: 'radial-gradient(currentColor 1px, transparent 1px)',
           backgroundSize: '24px 24px'
         }}
       />
 
-      {/* Top Navbar */}
-      <header className={`sticky top-0 z-40 h-16 border-b backdrop-blur-md px-4 sm:px-6 lg:px-8 flex items-center justify-between transition-colors duration-200 ${
-        isDark ? 'border-slate-800/90 bg-[#080c14]/90 text-slate-100' : 'border-slate-200/90 bg-white/95 text-slate-900 shadow-xs'
-      }`}>
-        
-        {/* Brand */}
-        <div 
-          onClick={() => setCurrentView('overview')}
-          className="flex items-center space-x-3 cursor-pointer select-none group"
+      {/* Top Sticky Navbar */}
+      <header className="sticky top-0 z-[var(--z-header)] h-16 border-b border-[var(--border-subtle)] bg-[var(--bg-glass)] backdrop-blur-md px-4 sm:px-6 lg:px-8 flex items-center justify-between transition-colors duration-200">
+        {/* Brand Trigger */}
+        <button
+          type="button"
+          onClick={() => navigateTo('overview')}
+          className="flex items-center gap-3 text-left group cursor-pointer rounded-md py-1 pr-2 transition-colors"
         >
-          <div className={`w-9 h-9 border rounded-md flex items-center justify-center shadow-xs transition-all duration-200 ${
-            isDark ? 'bg-blue-600/20 border-blue-500/40 text-blue-400 group-hover:border-blue-400' : 'bg-blue-600 border-blue-700 text-white group-hover:bg-blue-700'
-          }`}>
-            <Scale className="w-5 h-5" />
+          <div className="w-9 h-9 rounded-md border border-blue-700 dark:border-blue-500/40 bg-blue-700 dark:bg-blue-600/20 text-white dark:text-blue-400 flex items-center justify-center shadow-xs transition-colors group-hover:bg-blue-800 dark:group-hover:border-blue-400">
+            <Scale className="w-5 h-5" aria-hidden="true" />
           </div>
           <div>
-            <div className="flex items-center space-x-2">
-              <span className={`font-bold text-sm sm:text-base tracking-tight ${isDark ? 'text-white' : 'text-slate-950'}`}>Lexora</span>
-              <span className={`text-[10px] font-mono px-1.5 py-0.2 border rounded-sm font-semibold ${
-                isDark ? 'bg-blue-950/70 border-blue-800/80 text-blue-300' : 'bg-blue-50 border-blue-200 text-blue-700'
-              }`}>
+            <div className="flex items-center gap-2">
+              <span className="font-bold text-sm sm:text-base tracking-tight text-[var(--text-primary)]">
+                Lexora
+              </span>
+              <span className="text-[11px] font-mono px-1.5 py-0.2 rounded-sm border border-blue-200 dark:border-blue-800/80 bg-blue-50 dark:bg-blue-950/70 text-blue-800 dark:text-blue-300 font-semibold">
                 v2.0
               </span>
             </div>
-            <p className="text-[10px] text-slate-500 dark:text-slate-400 hidden sm:block font-medium">Procedural Legal Intelligence Engine</p>
+            <p className="text-[11px] text-[var(--text-muted)] hidden sm:block font-medium leading-tight">
+              Procedural Legal Intelligence
+            </p>
           </div>
-        </div>
+        </button>
 
-        {/* Navigation Links in Segmented Container */}
-        <nav className={`hidden md:flex items-center p-1 rounded-lg border text-xs font-medium space-x-1 transition-colors ${
-          isDark ? 'bg-slate-900/90 border-slate-800' : 'bg-slate-100/90 border-slate-200'
-        }`}>
-          <button
-            onClick={() => setCurrentView('overview')}
-            className={`px-3 py-1.5 rounded-md transition-all duration-150 ${
-              currentView === 'overview'
-                ? (isDark ? 'bg-blue-600 text-white font-semibold shadow-sm shadow-blue-900/30 border border-blue-500' : 'bg-blue-600 text-white font-semibold shadow-xs border border-blue-700')
-                : (isDark ? 'text-slate-300 hover:text-white hover:bg-slate-800/80' : 'text-slate-700 hover:text-blue-700 hover:bg-white/80')
-            }`}
-          >
-            Overview
-          </button>
-
-          <button
-            onClick={() => setCurrentView('assistant')}
-            className={`px-3 py-1.5 rounded-md transition-all duration-150 flex items-center space-x-1.5 ${
-              currentView === 'assistant'
-                ? (isDark ? 'bg-blue-600 text-white font-semibold shadow-sm shadow-blue-900/30 border border-blue-500' : 'bg-blue-600 text-white font-semibold shadow-xs border border-blue-700')
-                : (isDark ? 'text-slate-300 hover:text-white hover:bg-slate-800/80' : 'text-slate-700 hover:text-blue-700 hover:bg-white/80')
-            }`}
-          >
-            <MessageSquare className="w-3.5 h-3.5" />
-            <span>Agent Workspace</span>
-          </button>
-
-          <button
-            onClick={() => setCurrentView('performance')}
-            className={`px-3 py-1.5 rounded-md transition-all duration-150 flex items-center space-x-1.5 ${
-              currentView === 'performance'
-                ? (isDark ? 'bg-blue-600 text-white font-semibold shadow-sm shadow-blue-900/30 border border-blue-500' : 'bg-blue-600 text-white font-semibold shadow-xs border border-blue-700')
-                : (isDark ? 'text-slate-300 hover:text-white hover:bg-slate-800/80' : 'text-slate-700 hover:text-blue-700 hover:bg-white/80')
-            }`}
-          >
-            <Cpu className="w-3.5 h-3.5" />
-            <span>Performance</span>
-          </button>
-
-          <button
-            onClick={() => setCurrentView('knowledge')}
-            className={`px-3 py-1.5 rounded-md transition-all duration-150 flex items-center space-x-1.5 ${
-              currentView === 'knowledge'
-                ? (isDark ? 'bg-blue-600 text-white font-semibold shadow-sm shadow-blue-900/30 border border-blue-500' : 'bg-blue-600 text-white font-semibold shadow-xs border border-blue-700')
-                : (isDark ? 'text-slate-300 hover:text-white hover:bg-slate-800/80' : 'text-slate-700 hover:text-blue-700 hover:bg-white/80')
-            }`}
-          >
-            <Database className="w-3.5 h-3.5" />
-            <span>Corpus</span>
-            <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded font-semibold transition-colors ${
-              currentView === 'knowledge'
-                ? 'bg-blue-700 text-white border border-blue-400/40'
-                : (isDark ? 'bg-slate-800 border border-slate-700 text-slate-300' : 'bg-blue-100 border border-blue-200 text-blue-800')
-            }`}>
-              {docCount}
-            </span>
-          </button>
-
-          <button
-            onClick={() => setCurrentView('privacy')}
-            className={`px-3 py-1.5 rounded-md transition-all duration-150 ${
-              currentView === 'privacy'
-                ? (isDark ? 'bg-blue-600 text-white font-semibold shadow-sm shadow-blue-900/30 border border-blue-500' : 'bg-blue-600 text-white font-semibold shadow-xs border border-blue-700')
-                : (isDark ? 'text-slate-300 hover:text-white hover:bg-slate-800/80' : 'text-slate-700 hover:text-blue-700 hover:bg-white/80')
-            }`}
-          >
-            Privacy
-          </button>
-
-          <button
-            onClick={() => setCurrentView('terms')}
-            className={`px-3 py-1.5 rounded-md transition-all duration-150 ${
-              currentView === 'terms'
-                ? (isDark ? 'bg-blue-600 text-white font-semibold shadow-sm shadow-blue-900/30 border border-blue-500' : 'bg-blue-600 text-white font-semibold shadow-xs border border-blue-700')
-                : (isDark ? 'text-slate-300 hover:text-white hover:bg-slate-800/80' : 'text-slate-700 hover:text-blue-700 hover:bg-white/80')
-            }`}
-          >
-            Terms
-          </button>
+        {/* Primary Desktop Navigation */}
+        <nav
+          aria-label="Primary navigation"
+          className="hidden md:flex items-center p-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] text-xs font-medium gap-1"
+        >
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const isActive = currentView === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                aria-current={isActive ? 'page' : undefined}
+                onClick={() => navigateTo(item.id)}
+                className={`px-3 py-1.5 rounded-md transition-all duration-150 inline-flex items-center gap-1.5 cursor-pointer border ${
+                  isActive
+                    ? 'bg-blue-700 dark:bg-blue-600 text-white border-blue-800 dark:border-blue-500 font-semibold shadow-xs'
+                    : 'text-[var(--text-secondary)] border-transparent hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface)]'
+                }`}
+              >
+                {Icon && <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />}
+                <span>{item.label}</span>
+                {item.badge !== undefined && (
+                  <span
+                    className={`text-[11px] font-mono px-1.5 py-0.2 rounded-sm font-semibold ${
+                      isActive
+                        ? 'bg-blue-800 dark:bg-blue-700 text-white'
+                        : 'bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)]'
+                    }`}
+                  >
+                    {item.badge}
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </nav>
 
-        {/* Right CTA, Command Search & Theme Switcher */}
-        <div className="flex items-center space-x-2">
-          {/* Quick Command Launcher button */}
+        {/* Right Controls */}
+        <div className="flex items-center gap-2">
           <button
+            type="button"
             onClick={() => setIsCommandPaletteOpen(true)}
-            className={`hidden lg:flex items-center space-x-2 px-2.5 py-1.5 border rounded-md text-xs font-mono transition-colors ${
-              isDark 
-                ? 'bg-slate-900 hover:bg-slate-800 border-slate-800 text-slate-300' 
-                : 'bg-white hover:bg-slate-50 border-slate-300 text-slate-600 shadow-2xs'
-            }`}
             title="Open Command Kernel (Ctrl+K)"
+            aria-label="Search or jump to command (Ctrl+K)"
+            className="hidden lg:inline-flex items-center gap-2 px-2.5 py-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-subtle)] text-xs font-mono text-[var(--text-secondary)] transition-colors cursor-pointer"
           >
-            <Search className="w-3.5 h-3.5 text-blue-500" />
+            <Search className="w-3.5 h-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
             <span>Search or jump...</span>
-            <kbd className={`px-1.5 py-0.2 rounded border text-[10px] ${
-              isDark ? 'bg-slate-800 border-slate-700 text-slate-400' : 'bg-slate-100 border-slate-300 text-slate-600'
-            }`}>
-              ⌘K
+            <kbd className="px-1.5 py-0.2 rounded border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] text-[11px] text-[var(--text-muted)]">
+              Ctrl+K
             </kbd>
-          </button>
-          <button
-            onClick={toggleTheme}
-            className={`p-2 border rounded-md transition-all flex items-center justify-center ${
-              isDark 
-                ? 'bg-slate-900 hover:bg-slate-850 border-slate-800 text-amber-400' 
-                : 'bg-white hover:bg-slate-50 border-slate-300 text-slate-700 shadow-2xs hover:text-blue-600'
-            }`}
-            title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
-            aria-label="Toggle light or dark theme"
-          >
-            {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
           </button>
 
           <button
-            onClick={() => setIsDomainModalOpen(true)}
-            className={`hidden sm:flex items-center space-x-1.5 px-2.5 py-1.5 border rounded-md text-xs font-mono transition-colors ${
-              isDark ? 'bg-slate-900 hover:bg-slate-850 border-slate-800 text-slate-300' : 'bg-white hover:bg-slate-50 border-slate-300 text-slate-700 shadow-2xs'
-            }`}
+            type="button"
+            onClick={toggleTheme}
+            title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            className="p-2 rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
           >
-            <Globe className="w-3 h-3 text-blue-500" />
+            {isDark ? (
+              <Sun className="w-4 h-4 text-amber-400" aria-hidden="true" />
+            ) : (
+              <Moon className="w-4 h-4" aria-hidden="true" />
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setIsDomainModalOpen(true)}
+            aria-label={`Configure domain (${currentDomain})`}
+            className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-subtle)] text-xs font-mono text-[var(--text-secondary)] transition-colors cursor-pointer"
+          >
+            <Globe className="w-3.5 h-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
             <span>{currentDomain}</span>
           </button>
 
-          <button
-            onClick={() => setCurrentView('assistant')}
-            className={`px-3.5 py-1.5 rounded-md text-xs font-semibold transition-all shadow-xs flex items-center space-x-1.5 ${
-              isDark 
-                ? 'bg-blue-600 hover:bg-blue-500 text-white border border-blue-500 shadow-blue-900/30' 
-                : 'bg-slate-950 hover:bg-blue-700 text-white border border-slate-900'
-            }`}
+          <Button
+            variant="primary"
+            size="sm"
+            icon={MessageSquare}
+            onClick={() => navigateTo('assistant')}
+            className="hidden sm:inline-flex"
           >
-            <MessageSquare className="w-3.5 h-3.5" />
-            <span>Launch Agent</span>
-          </button>
+            Launch Agent
+          </Button>
 
           <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden p-1.5 text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
+            type="button"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-nav-drawer"
+            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            className="md:hidden p-2 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
 
+        <ScrollProgressLine />
       </header>
 
-      {/* Mobile Menu Dropdown */}
+      {/* Mobile Navigation Drawer */}
       {mobileMenuOpen && (
-        <div className={`md:hidden border-b p-4 space-y-1.5 text-xs transition-colors ${
-          isDark ? 'border-slate-800 bg-slate-950' : 'border-slate-200 bg-white'
-        }`}>
-          <button 
-            onClick={() => { setCurrentView('overview'); setMobileMenuOpen(false); }} 
-            className={`block w-full text-left px-3 py-2 rounded-md font-medium ${
-              currentView === 'overview' 
-                ? 'bg-blue-600 text-white font-semibold' 
-                : (isDark ? 'text-slate-300 hover:bg-slate-900' : 'text-slate-700 hover:bg-slate-100')
-            }`}
-          >
-            Overview
-          </button>
-          <button 
-            onClick={() => { setCurrentView('assistant'); setMobileMenuOpen(false); }} 
-            className={`block w-full text-left px-3 py-2 rounded-md font-medium ${
-              currentView === 'assistant' 
-                ? 'bg-blue-600 text-white font-semibold' 
-                : (isDark ? 'text-slate-300 hover:bg-slate-900' : 'text-slate-700 hover:bg-slate-100')
-            }`}
-          >
-            Agent Workspace
-          </button>
-          <button 
-            onClick={() => { setCurrentView('performance'); setMobileMenuOpen(false); }} 
-            className={`block w-full text-left px-3 py-2 rounded-md font-medium ${
-              currentView === 'performance' 
-                ? 'bg-blue-600 text-white font-semibold' 
-                : (isDark ? 'text-slate-300 hover:bg-slate-900' : 'text-slate-700 hover:bg-slate-100')
-            }`}
-          >
-            Performance
-          </button>
-          <button 
-            onClick={() => { setCurrentView('knowledge'); setMobileMenuOpen(false); }} 
-            className={`block w-full text-left px-3 py-2 rounded-md font-medium flex items-center justify-between ${
-              currentView === 'knowledge' 
-                ? 'bg-blue-600 text-white font-semibold' 
-                : (isDark ? 'text-slate-300 hover:bg-slate-900' : 'text-slate-700 hover:bg-slate-100')
-            }`}
-          >
-            <span>Corpus</span>
-            <span className="font-mono text-[10px] px-1.5 py-0.2 rounded bg-blue-100 text-blue-800 dark:bg-slate-800 dark:text-slate-200">
-              {docCount}
-            </span>
-          </button>
-          <button 
-            onClick={() => { setCurrentView('privacy'); setMobileMenuOpen(false); }} 
-            className={`block w-full text-left px-3 py-2 rounded-md font-medium ${
-              currentView === 'privacy' 
-                ? 'bg-blue-600 text-white font-semibold' 
-                : (isDark ? 'text-slate-300 hover:bg-slate-900' : 'text-slate-700 hover:bg-slate-100')
-            }`}
-          >
-            Privacy Policy
-          </button>
-          <button 
-            onClick={() => { setCurrentView('terms'); setMobileMenuOpen(false); }} 
-            className={`block w-full text-left px-3 py-2 rounded-md font-medium ${
-              currentView === 'terms' 
-                ? 'bg-blue-600 text-white font-semibold' 
-                : (isDark ? 'text-slate-300 hover:bg-slate-900' : 'text-slate-700 hover:bg-slate-100')
-            }`}
-          >
-            Terms and Conditions
-          </button>
-          <button 
-            onClick={() => { setIsDomainModalOpen(true); setMobileMenuOpen(false); }} 
-            className={`block w-full text-left px-3 py-2 rounded-md font-mono ${isDark ? 'text-slate-400 hover:bg-slate-900' : 'text-slate-600 hover:bg-slate-100'}`}
-          >
-            Domain: {currentDomain}
-          </button>
-        </div>
+        <nav
+          id="mobile-nav-drawer"
+          aria-label="Mobile navigation"
+          className="md:hidden border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 space-y-1.5 text-xs relative z-[var(--z-sticky)]"
+        >
+          {navItems.map((item) => {
+            const isActive = currentView === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                aria-current={isActive ? 'page' : undefined}
+                onClick={() => navigateTo(item.id)}
+                className={`w-full text-left px-3 py-2.5 rounded-md font-medium flex items-center justify-between transition-colors ${
+                  isActive
+                    ? 'bg-blue-700 dark:bg-blue-600 text-white font-semibold'
+                    : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface-subtle)]'
+                }`}
+              >
+                <span>{item.label}</span>
+                {item.badge !== undefined && (
+                  <span
+                    className={`font-mono text-[11px] px-1.5 py-0.2 rounded ${
+                      isActive
+                        ? 'bg-blue-800 text-white'
+                        : 'bg-[var(--bg-surface-subtle)] text-[var(--text-secondary)]'
+                    }`}
+                  >
+                    {item.badge}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+
+          <div className="pt-2 mt-2 border-t border-[var(--border-subtle)] flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setIsCommandPaletteOpen(true);
+                setMobileMenuOpen(false);
+              }}
+              className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface-subtle)] text-xs font-mono text-[var(--text-secondary)]"
+            >
+              <Search className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Command Palette</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setIsDomainModalOpen(true);
+                setMobileMenuOpen(false);
+              }}
+              className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface-subtle)] text-xs font-mono text-[var(--text-secondary)] truncate"
+            >
+              <Globe className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span className="truncate">{currentDomain}</span>
+            </button>
+          </div>
+        </nav>
       )}
 
-      {/* Main Workspace Body */}
-      <main className="flex-1">
+      {/* Main Content */}
+      <main id="main-content" ref={mainRef} className="flex-1 relative z-[var(--z-base)]">
         {currentView === 'overview' && (
           <div className="space-y-4">
             <HeroConsole
               onSelectQuery={handleSelectQueryFromHero}
-              onNavigateToView={setCurrentView}
+              onNavigateToView={navigateTo}
+              onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
               activeDocCount={docCount}
             />
-            <div className={`border-t ${isDark ? 'border-slate-850' : 'border-slate-200'}`}>
-              <PerformanceSection onSelectCategory={(cat) => setCurrentView('assistant')} />
+            <div className="border-t border-[var(--border-subtle)]">
+              <PerformanceSection onSelectCategory={() => navigateTo('assistant')} />
             </div>
           </div>
         )}
@@ -344,62 +339,60 @@ export function App() {
         )}
 
         {currentView === 'performance' && (
-          <PerformanceSection onSelectCategory={(cat) => setCurrentView('assistant')} />
+          <PerformanceSection onSelectCategory={() => navigateTo('assistant')} />
         )}
 
         {currentView === 'knowledge' && (
           <KnowledgeBaseView onCorpusUpdated={handleCorpusUpdated} />
         )}
 
-        {currentView === 'privacy' && (
-          <PrivacyPolicyView />
-        )}
+        {currentView === 'privacy' && <PrivacyPolicyView />}
 
-        {currentView === 'terms' && (
-          <TermsView />
-        )}
+        {currentView === 'terms' && <TermsView />}
       </main>
 
       {/* Institutional Legal Footer */}
-      <footer className={`border-t text-xs py-8 mt-auto transition-colors ${
-        isDark ? 'border-slate-850 bg-slate-950 text-slate-400' : 'border-slate-200 bg-white text-slate-600'
-      }`}>
-        <div className="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
-          
-          <div className="flex items-center space-x-2">
-            <div className={`w-5 h-5 border rounded-md flex items-center justify-center ${
-              isDark ? 'bg-slate-900 border-slate-800 text-slate-300' : 'bg-slate-100 border-slate-300 text-slate-700'
-            }`}>
-              <Scale className="w-3 h-3" />
+      <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)] text-xs py-8 mt-auto transition-colors">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-2">
+            <div className="w-6 h-6 border border-[var(--border-strong)] rounded-md flex items-center justify-center bg-[var(--bg-surface-subtle)] text-[var(--text-primary)]">
+              <Scale className="w-3.5 h-3.5" aria-hidden="true" />
             </div>
-            <span className={`font-semibold ${isDark ? 'text-slate-200' : 'text-slate-900'}`}>Lexora</span>
-            <span className={isDark ? 'text-slate-600' : 'text-slate-300'}>|</span>
-            <span className={isDark ? 'text-slate-400' : 'text-slate-500'}>Procedural Legal Intelligence Platform</span>
+            <span className="font-semibold text-[var(--text-primary)]">Lexora</span>
+            <span className="opacity-40" aria-hidden="true">|</span>
+            <span>Procedural Legal Intelligence Platform</span>
           </div>
 
-          <div className="flex items-center space-x-4">
-            <button onClick={() => setCurrentView('overview')} className={`transition-colors ${isDark ? 'hover:text-slate-200' : 'hover:text-slate-900'}`}>Overview</button>
-            <button onClick={() => setCurrentView('assistant')} className={`transition-colors ${isDark ? 'hover:text-slate-200' : 'hover:text-slate-900'}`}>Workspace</button>
-            <button onClick={() => setCurrentView('knowledge')} className={`transition-colors ${isDark ? 'hover:text-slate-200' : 'hover:text-slate-900'}`}>Corpus</button>
-            <button onClick={() => setCurrentView('privacy')} className={`transition-colors ${isDark ? 'hover:text-slate-200' : 'hover:text-slate-900'}`}>Privacy Policy</button>
-            <button onClick={() => setCurrentView('terms')} className={`transition-colors ${isDark ? 'hover:text-slate-200' : 'hover:text-slate-900'}`}>Terms</button>
+          <div className="flex flex-wrap items-center justify-center gap-4">
+            {[
+              { id: 'overview', label: 'Overview' },
+              { id: 'assistant', label: 'Workspace' },
+              { id: 'knowledge', label: 'Corpus' },
+              { id: 'privacy', label: 'Privacy Policy' },
+              { id: 'terms', label: 'Terms' }
+            ].map((link) => (
+              <button
+                key={link.id}
+                type="button"
+                onClick={() => navigateTo(link.id)}
+                className="hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+              >
+                {link.label}
+              </button>
+            ))}
           </div>
 
-          <div className={`flex items-center space-x-2 text-[11px] font-mono ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-            <Globe className="w-3 h-3 text-slate-400" />
+          <div className="flex items-center gap-1.5 text-xs font-mono">
+            <Globe className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Host: {currentDomain}</span>
           </div>
-
         </div>
 
-        <div className={`max-w-6xl mx-auto px-4 mt-4 pt-4 border-t text-center text-[11px] ${
-          isDark ? 'border-slate-900 text-slate-400' : 'border-slate-100 text-slate-500'
-        }`}>
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 mt-5 pt-4 border-t border-[var(--border-subtle)] text-center text-xs leading-relaxed">
           This system is an automated procedural guidance engine based on retrieved statutory documents. It does not constitute formal legal representation or advocacy.
         </div>
       </footer>
 
-      {/* Domain Settings Modal */}
       <DomainSettingsModal
         isOpen={isDomainModalOpen}
         onClose={() => setIsDomainModalOpen(false)}
@@ -407,18 +400,23 @@ export function App() {
         onSaveDomain={handleSaveDomain}
       />
 
-      {/* 21st.dev / unicorn.studio Command Palette Terminal */}
       <CommandPalette
         isOpen={isCommandPaletteOpen}
+        onOpen={() => setIsCommandPaletteOpen(true)}
         onClose={() => setIsCommandPaletteOpen(false)}
         onSelectScenario={handleSelectQueryFromHero}
-        onNavigate={setCurrentView}
+        onNavigate={navigateTo}
       />
 
-      {/* Basement Studio Sticky Bottom Telemetry Status HUD */}
       <TelemetryStatusBar onOpenCommandPalette={() => setIsCommandPaletteOpen(true)} />
+    </div>
+  );
+};
 
-      </div>
+export function App() {
+  return (
+    <LenisProvider>
+      <AppShell />
     </LenisProvider>
   );
 }

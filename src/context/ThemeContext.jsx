@@ -2,6 +2,9 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 
 const ThemeContext = createContext();
 
+/**
+ * Manages persisted light/dark mode state and synchronizes html root classes.
+ */
 export const ThemeProvider = ({ children }) => {
   const [theme, setTheme] = useState(() => {
     try {
@@ -12,19 +15,20 @@ export const ThemeProvider = ({ children }) => {
     } catch (e) {
       console.warn('Could not read theme preference', e);
     }
-    // Start with light mode by default, allowing user to shift to dark mode
     return 'light';
   });
 
   useEffect(() => {
     try {
       localStorage.setItem('lexora_theme', theme);
+      const root = document.documentElement;
+      root.dataset.theme = theme;
       if (theme === 'dark') {
-        document.documentElement.classList.add('dark');
-        document.documentElement.classList.remove('light');
+        root.classList.add('dark');
+        root.classList.remove('light');
       } else {
-        document.documentElement.classList.add('light');
-        document.documentElement.classList.remove('dark');
+        root.classList.add('light');
+        root.classList.remove('dark');
       }
     } catch (e) {
       console.warn('Could not persist theme', e);
@@ -32,7 +36,7 @@ export const ThemeProvider = ({ children }) => {
   }, [theme]);
 
   const toggleTheme = () => {
-    setTheme(prev => (prev === 'dark' ? 'light' : 'dark'));
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   };
 
   const isDark = theme === 'dark';

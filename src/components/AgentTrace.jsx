@@ -1,79 +1,73 @@
 import React from 'react';
-import { CheckCircle2, Clock, Layers } from 'lucide-react';
-import { useTheme } from '../context/ThemeContext.jsx';
-import { MagicBox } from './magic/index.js';
+import { CheckCircle2, Loader2, Layers } from 'lucide-react';
+import { Card } from './ui/Card.jsx';
 
 export const AgentTrace = ({ steps, activeStepIndex, isRunning }) => {
-  const { isDark } = useTheme();
-
   return (
-    <MagicBox
-      enableSpotlight={true}
-      enableBorderGlow={true}
-      enableTilt={false}
-      clickEffect={false}
-      className={`border rounded-md p-4 space-y-3 ${
-        isDark ? 'bg-slate-950/90 border-slate-800' : 'bg-slate-50 border-slate-200'
-      }`}
-    >
-      <div className={`flex items-center justify-between border-b pb-2 ${
-        isDark ? 'border-slate-850' : 'border-slate-200'
-      }`}>
-        <div className="flex items-center space-x-2 text-xs font-mono text-slate-400">
-          <Layers className={`w-3.5 h-3.5 ${isDark ? 'text-slate-300' : 'text-slate-700'}`} />
-          <span>Agent Execution Trace (Manus Protocol)</span>
+    <Card className="p-4 space-y-3 bg-[var(--bg-surface-subtle)]">
+      <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2.5 gap-2">
+        <div className="flex items-center gap-2 text-xs font-mono text-[var(--text-secondary)] font-semibold">
+          <Layers className="w-3.5 h-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
+          <span>Agent Execution Trace</span>
         </div>
+
         {isRunning ? (
-          <span className="flex items-center space-x-1 text-[11px] font-mono text-amber-500">
-            <Clock className="w-3 h-3 animate-spin" />
+          <span className="inline-flex items-center gap-1.5 text-xs font-mono text-[var(--status-warning)] font-medium">
+            <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
             <span>Executing...</span>
           </span>
         ) : (
-          <span className="text-[11px] font-mono text-emerald-500 flex items-center space-x-1">
-            <CheckCircle2 className="w-3 h-3" />
-            <span>Analysis Verified</span>
+          <span className="inline-flex items-center gap-1.5 text-xs font-mono text-[var(--status-success)] font-medium">
+            <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Ready</span>
           </span>
         )}
       </div>
 
-      <div className="space-y-2 text-xs">
+      <ol className="space-y-2 text-xs">
         {steps.map((step, idx) => {
-          const isDone = idx < activeStepIndex || !isRunning;
+          const isDone = idx < activeStepIndex;
           const isCurrent = idx === activeStepIndex && isRunning;
 
           return (
-            <div 
-              key={idx} 
-              className={`flex items-start space-x-2.5 p-2 rounded-md transition-colors ${
-                isCurrent 
-                  ? (isDark ? 'bg-slate-900 border border-slate-700 text-white' : 'bg-white border border-slate-300 text-slate-900 shadow-xs')
-                  : isDone 
-                  ? (isDark ? 'text-slate-300' : 'text-slate-700')
-                  : 'text-slate-400'
+            <li
+              key={idx}
+              className={`flex items-start gap-2.5 p-2.5 rounded-md border transition-colors ${
+                isCurrent
+                  ? 'bg-[var(--bg-surface)] border-[var(--accent-primary)] text-[var(--text-primary)] shadow-2xs'
+                  : isDone
+                  ? 'bg-[var(--bg-surface)]/70 border-[var(--border-subtle)] text-[var(--text-primary)]'
+                  : 'border-transparent text-[var(--text-muted)]'
               }`}
             >
               <div className="mt-0.5 shrink-0">
                 {isDone ? (
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+                  <CheckCircle2 className="w-4 h-4 text-[var(--status-success)]" aria-hidden="true" />
                 ) : isCurrent ? (
-                  <Clock className="w-3.5 h-3.5 text-amber-500 animate-spin" />
+                  <Loader2 className="w-4 h-4 text-[var(--status-warning)] animate-spin" aria-hidden="true" />
                 ) : (
-                  <div className={`w-3.5 h-3.5 rounded-full border ${isDark ? 'border-slate-700' : 'border-slate-300'}`} />
+                  <span
+                    aria-hidden="true"
+                    className="block w-4 h-4 rounded-full border border-[var(--border-strong)]"
+                  />
                 )}
               </div>
-              <div className="space-y-0.5 flex-1">
-                <div className="flex items-center justify-between">
-                  <span className="font-semibold text-[11px]">{step.title}</span>
+
+              <div className="space-y-0.5 flex-1 min-w-0">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-semibold text-xs">{step.title}</span>
                   {step.metadata && (
-                    <span className="text-[10px] font-mono text-slate-400">{step.metadata}</span>
+                    <span className="text-[11px] font-mono text-[var(--text-muted)] shrink-0">
+                      {step.metadata}
+                    </span>
                   )}
                 </div>
-                <p className={`text-[11px] ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>{step.detail}</p>
+                <p className="text-xs text-[var(--text-muted)] leading-relaxed">{step.detail}</p>
               </div>
-            </div>
+            </li>
           );
         })}
-      </div>
-    </MagicBox>
+      </ol>
+    </Card>
   );
 };

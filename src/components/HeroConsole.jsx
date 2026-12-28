@@ -110,10 +110,10 @@ export const HeroConsole = ({
             <MagicButton
               variant="primary"
               size="lg"
+              icon={ArrowRight}
               onClick={() => onSelectQuery(cases[0].query)}
             >
-              <span>Run Sample Analysis</span>
-              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              Run Sample Analysis
             </MagicButton>
 
             <MagicButton

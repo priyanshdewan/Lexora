@@ -40,7 +40,7 @@ export const BasementMarquee = () => {
   return (
     <div
       aria-label="Platform capabilities ticker"
-      className="relative w-full border-y border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] overflow-hidden select-none py-2.5 text-xs font-mono tracking-wider uppercase"
+      className="relative w-full border-y border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] overflow-hidden select-none py-2.5 pl-4 text-xs font-mono tracking-wider uppercase"
     >
       <div className="animate-marquee items-center">
         {renderTrack(false)}

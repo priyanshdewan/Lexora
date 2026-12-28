@@ -26,6 +26,7 @@ export const AssistantView = ({ selectedScenarioQuery, onClearSelectedQuery }) =
   const [validationError, setValidationError] = useState('');
   const [activeStepIndex, setActiveStepIndex] = useState(0);
   const timersRef = useRef([]);
+  const lastAutoQueryRef = useRef('');
 
   const presetScenarios = [
     {
@@ -99,7 +100,8 @@ export const AssistantView = ({ selectedScenarioQuery, onClearSelectedQuery }) =
   };
 
   useEffect(() => {
-    if (selectedScenarioQuery) {
+    if (selectedScenarioQuery && lastAutoQueryRef.current !== selectedScenarioQuery) {
+      lastAutoQueryRef.current = selectedScenarioQuery;
       setQuery(selectedScenarioQuery);
       handleExecuteQuery(selectedScenarioQuery);
       onClearSelectedQuery?.();
@@ -131,6 +133,7 @@ export const AssistantView = ({ selectedScenarioQuery, onClearSelectedQuery }) =
 
   const handleReset = () => {
     clearTraceTimers();
+    lastAutoQueryRef.current = '';
     setQuery('');
     setResponse(null);
     setErrorMsg('');

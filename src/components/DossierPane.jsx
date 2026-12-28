@@ -194,16 +194,16 @@ export const DossierPane = ({ responseData, isLoading, onSelectScenario }) => {
 
   const dossierTabs = [
     { id: 'dossier', label: '10-Step Dossier', icon: FileText },
-    { id: 'notice', label: 'Draft Notice', icon: Scale, badge: 'Pleading' },
+    { id: 'notice', label: 'Draft Notice', icon: Scale },
     {
       id: 'checklist',
-      label: 'Checklist & Plan',
+      label: 'Checklist',
       icon: CheckSquare,
       badge: checklistCount > 0 ? `${checkedCount}/${checklistCount}` : null
     },
     {
       id: 'statutes',
-      label: 'Statute Sources',
+      label: 'Sources',
       icon: BookOpen,
       badge: responseData.sources ? responseData.sources.length : 0
     },

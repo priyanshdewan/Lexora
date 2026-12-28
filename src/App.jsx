@@ -128,9 +128,9 @@ const AppShell = () => {
         <button
           type="button"
           onClick={() => navigateTo('overview')}
-          className="flex items-center gap-3 text-left group cursor-pointer rounded-md py-1 pr-2 transition-colors"
+          className="flex items-center gap-2.5 text-left group cursor-pointer rounded-md py-1 pr-2 transition-colors shrink-0 whitespace-nowrap"
         >
-          <div className="w-9 h-9 rounded-md border border-blue-700 dark:border-blue-500/40 bg-blue-700 dark:bg-blue-600/20 text-white dark:text-blue-400 flex items-center justify-center shadow-xs transition-colors group-hover:bg-blue-800 dark:group-hover:border-blue-400">
+          <div className="w-9 h-9 rounded-md border border-blue-700 dark:border-blue-500/40 bg-blue-700 dark:bg-blue-600/20 text-white dark:text-blue-400 flex items-center justify-center shadow-xs transition-colors group-hover:bg-blue-800 dark:group-hover:border-blue-400 shrink-0">
             <Scale className="w-5 h-5" aria-hidden="true" />
           </div>
           <div>
@@ -142,7 +142,7 @@ const AppShell = () => {
                 v2.0
               </span>
             </div>
-            <p className="text-[11px] text-[var(--text-muted)] hidden sm:block font-medium leading-tight">
+            <p className="text-[11px] text-[var(--text-muted)] hidden xl:block font-medium leading-tight">
               Procedural Legal Intelligence
             </p>
           </div>
@@ -151,7 +151,7 @@ const AppShell = () => {
         {/* Primary Desktop Navigation */}
         <nav
           aria-label="Primary navigation"
-          className="hidden md:flex items-center p-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] text-xs font-medium gap-1"
+          className="hidden lg:flex items-center p-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] text-xs font-medium gap-1 shrink-0"
         >
           {navItems.map((item) => {
             const Icon = item.icon;
@@ -162,7 +162,7 @@ const AppShell = () => {
                 type="button"
                 aria-current={isActive ? 'page' : undefined}
                 onClick={() => navigateTo(item.id)}
-                className={`px-3 py-1.5 rounded-md transition-all duration-150 inline-flex items-center gap-1.5 cursor-pointer border ${
+                className={`px-2 xl:px-2.5 py-1.5 rounded-md transition-all duration-150 inline-flex items-center gap-1.5 cursor-pointer border whitespace-nowrap ${
                   isActive
                     ? 'bg-blue-700 dark:bg-blue-600 text-white border-blue-800 dark:border-blue-500 font-semibold shadow-xs'
                     : 'text-[var(--text-secondary)] border-transparent hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface)]'
@@ -187,16 +187,16 @@ const AppShell = () => {
         </nav>
 
         {/* Right Controls */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={() => setIsCommandPaletteOpen(true)}
             title="Open Command Kernel (Ctrl+K)"
             aria-label="Search or jump to command (Ctrl+K)"
-            className="hidden lg:inline-flex items-center gap-2 px-2.5 py-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-subtle)] text-xs font-mono text-[var(--text-secondary)] transition-colors cursor-pointer"
+            className="hidden xl:inline-flex items-center gap-2 px-2.5 py-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-subtle)] text-xs font-mono text-[var(--text-secondary)] transition-colors cursor-pointer whitespace-nowrap"
           >
-            <Search className="w-3.5 h-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
-            <span>Search or jump...</span>
+            <Search className="w-3.5 h-3.5 text-[var(--accent-primary)] shrink-0" aria-hidden="true" />
+            <span>Search...</span>
             <kbd className="px-1.5 py-0.2 rounded border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] text-[11px] text-[var(--text-muted)]">
               Ctrl+K
             </kbd>
@@ -207,7 +207,7 @@ const AppShell = () => {
             onClick={toggleTheme}
             title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
             aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-            className="p-2 rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+            className="p-2 rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer shrink-0"
           >
             {isDark ? (
               <Sun className="w-4 h-4 text-amber-400" aria-hidden="true" />
@@ -219,11 +219,12 @@ const AppShell = () => {
           <button
             type="button"
             onClick={() => setIsDomainModalOpen(true)}
+            title={`Configure domain (${currentDomain})`}
             aria-label={`Configure domain (${currentDomain})`}
-            className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-subtle)] text-xs font-mono text-[var(--text-secondary)] transition-colors cursor-pointer"
+            className="hidden sm:inline-flex items-center gap-1.5 p-2 xl:px-2.5 xl:py-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-subtle)] text-xs font-mono text-[var(--text-secondary)] transition-colors cursor-pointer whitespace-nowrap max-w-[170px]"
           >
-            <Globe className="w-3.5 h-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
-            <span>{currentDomain}</span>
+            <Globe className="w-3.5 h-3.5 text-[var(--accent-primary)] shrink-0" aria-hidden="true" />
+            <span className="hidden xl:inline truncate">{currentDomain}</span>
           </button>
 
           <Button
@@ -231,7 +232,7 @@ const AppShell = () => {
             size="sm"
             icon={MessageSquare}
             onClick={() => navigateTo('assistant')}
-            className="hidden sm:inline-flex"
+            className="hidden sm:inline-flex whitespace-nowrap"
           >
             Launch Agent
           </Button>
@@ -242,7 +243,7 @@ const AppShell = () => {
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-nav-drawer"
             aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="md:hidden p-2 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+            className="lg:hidden p-2 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer shrink-0"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -256,7 +257,7 @@ const AppShell = () => {
         <nav
           id="mobile-nav-drawer"
           aria-label="Mobile navigation"
-          className="md:hidden border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 space-y-1.5 text-xs relative z-[var(--z-sticky)]"
+          className="lg:hidden border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 space-y-1.5 text-xs relative z-[var(--z-sticky)]"
         >
           {navItems.map((item) => {
             const isActive = currentView === item.id;

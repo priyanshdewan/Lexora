@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { AlertCircle } from 'lucide-react';
-import { ragEngine } from '../services/ragEngine.js';
+import { askQuestion } from '../services/api.js';
 import { AgentTrace } from './AgentTrace.jsx';
 import { DossierPane } from './DossierPane.jsx';
 import { MagicButton } from './magic/index.js';
@@ -8,75 +8,52 @@ import { AskBox } from './AskBox.jsx';
 import { useLenisControls } from './smooth/LenisProvider.jsx';
 import { SITUATIONS } from '../data/situations.js';
 import { Input } from './ui/FormControls.jsx';
-import { useToast } from '../context/ToastContext.jsx';
 
 export const AssistantView = ({ selectedScenarioQuery, onClearSelectedQuery }) => {
-  const { showToast } = useToast();
   const [query, setQuery] = useState(selectedScenarioQuery || '');
-  const [apiKey, setApiKey] = useState('');
-  const [showApiKeyInput, setShowApiKeyInput] = useState(false);
+  const [eventDate, setEventDate] = useState('');
+  const [state, setState] = useState('');
+  const [showDetails, setShowDetails] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [response, setResponse] = useState(null);
   const [errorMsg, setErrorMsg] = useState('');
   const [validationError, setValidationError] = useState('');
-  const [activeStepIndex, setActiveStepIndex] = useState(0);
-  const timersRef = useRef([]);
+  const requestRef = useRef(null);
   const lastAutoQueryRef = useRef('');
 
   const resultsRef = useRef(null);
   const { scrollTo } = useLenisControls();
 
-  const clearTraceTimers = () => {
-    timersRef.current.forEach(clearTimeout);
-    timersRef.current = [];
-  };
-
-  useEffect(() => {
-    return () => clearTraceTimers();
+  // Leaving the page stops the request. Coming back to it (React also does this once in development) asks again.
+  useEffect(() => () => {
+    requestRef.current?.abort();
+    lastAutoQueryRef.current = '';
   }, []);
 
   const handleExecuteQuery = async (queryText) => {
     const q = (queryText ?? query).trim();
-    if (!q) {
+    if (q.length < 3) {
       setValidationError('Describe what happened first, or pick an example below.');
       return;
     }
 
+    requestRef.current?.abort();
+    const request = new AbortController();
+    requestRef.current = request;
     setValidationError('');
     setErrorMsg('');
     setIsLoading(true);
-    setActiveStepIndex(0);
     setResponse(null);
-    clearTraceTimers();
     scrollTo(0, { immediate: true });
 
-    timersRef.current = [
-      setTimeout(() => setActiveStepIndex(1), 220),
-      setTimeout(() => setActiveStepIndex(2), 480),
-      setTimeout(() => setActiveStepIndex(3), 760)
-    ];
-
     try {
-      const result = await ragEngine.processQuery(q, apiKey.trim() || null);
+      const result = await askQuestion({ query: q, eventDate, state: state.trim() }, request.signal);
       setResponse(result);
-      setActiveStepIndex(4);
-      showToast({
-        variant: 'success',
-        title: 'Your guidance is ready',
-        message: 'Review the steps, checklist, and supporting sources.'
-      });
     } catch (err) {
-      console.error('Agent execution failed', err);
-      const message = err?.message || 'Unable to process query against the statutory corpus.';
-      setErrorMsg(message);
-      showToast({
-        variant: 'error',
-        title: 'No guidance yet',
-        message
-      });
+      if (request.signal.aborted) return;
+      setErrorMsg(err.message);
     } finally {
-      clearTraceTimers();
-      setIsLoading(false);
+      if (requestRef.current === request) setIsLoading(false);
     }
   };
 
@@ -89,33 +66,16 @@ export const AssistantView = ({ selectedScenarioQuery, onClearSelectedQuery }) =
     }
   }, [selectedScenarioQuery]);
 
-  const traceSteps = [
-    {
-      title: 'Reading your question',
-      detail: 'Finding the kind of dispute and what you need.'
-    },
-    {
-      title: 'Searching the legal library',
-      detail: 'Acts first, then rules and regulations.'
-    },
-    {
-      title: 'Checking for contradictions',
-      detail: 'Comparing deadlines and where to file.'
-    },
-    {
-      title: 'Writing your guidance',
-      detail: 'Steps, checklist, sources and a draft notice.'
-    }
-  ];
-
   const handleReset = () => {
-    clearTraceTimers();
+    requestRef.current?.abort();
+    setIsLoading(false);
     lastAutoQueryRef.current = '';
     setQuery('');
     setResponse(null);
     setErrorMsg('');
     setValidationError('');
-    setActiveStepIndex(0);
+    setEventDate('');
+    setState('');
   };
 
   const ask = (text) => {
@@ -148,20 +108,29 @@ export const AssistantView = ({ selectedScenarioQuery, onClearSelectedQuery }) =
     </AskBox>
   );
 
-  const keySettings = (
+  const details = (
     <div>
-      <button type="button" className="lexora-link text-sm" aria-expanded={showApiKeyInput} onClick={() => setShowApiKeyInput((prev) => !prev)}>
-        {showApiKeyInput ? 'Hide Gemini key' : 'Use your own Gemini key'}
+      <button type="button" className="lexora-link text-sm" aria-expanded={showDetails} onClick={() => setShowDetails((prev) => !prev)}>
+        {showDetails ? 'Hide date and state' : 'Add a date or state'}
       </button>
-      {showApiKeyInput && (
-        <Input
-          type="password"
-          label="Gemini API key (optional)"
-          hint="Without a key, Lexora uses its built-in engine on this device."
-          value={apiKey}
-          onChange={(e) => setApiKey(e.target.value)}
-          containerClassName="mt-2 max-w-md"
-        />
+      {showDetails && (
+        <div className="mt-4 grid gap-4 max-w-md">
+          <Input
+            type="date"
+            label="When it happened"
+            hint="Lexora uses the law in force on this day. Left empty, it uses today."
+            value={eventDate}
+            onChange={(e) => setEventDate(e.target.value)}
+          />
+          <Input
+            label="State or union territory"
+            hint="Leaves out sources that apply only to other states."
+            placeholder="e.g. Maharashtra"
+            maxLength={60}
+            value={state}
+            onChange={(e) => setState(e.target.value)}
+          />
+        </div>
       )}
     </div>
   );
@@ -184,7 +153,7 @@ export const AssistantView = ({ selectedScenarioQuery, onClearSelectedQuery }) =
           <h1 className="lexora-display">What happened?</h1>
           <p className="lexora-lede mt-6 mb-9">Write it the way you would tell a friend. Dates, amounts and your city all help.</p>
           {askBox}
-          <div className="mt-3">{keySettings}</div>
+          <div className="mt-3">{details}</div>
           {errorNotice && <div className="mt-6">{errorNotice}</div>}
 
           <h2 className="mt-16 mb-4 text-lg font-medium">Or try an example</h2>
@@ -215,11 +184,14 @@ export const AssistantView = ({ selectedScenarioQuery, onClearSelectedQuery }) =
         </div>
         {askBox}
         {errorNotice}
-        <AgentTrace steps={traceSteps} activeStepIndex={activeStepIndex} isRunning={isLoading} />
-        {keySettings}
+        <AgentTrace steps={response?.trace ?? []} isRunning={isLoading} />
+        {details}
       </aside>
       <div id="guidance-results" ref={resultsRef} tabIndex={-1} className="min-w-0 outline-none">
-        <DossierPane responseData={response} isLoading={isLoading} />
+        <p role="status" className="sr-only">
+          {response ? (response.dossier.isInsufficient ? 'The library does not answer this question.' : 'Your guidance is ready.') : ''}
+        </p>
+        <DossierPane dossier={response?.dossier} isLoading={isLoading} />
       </div>
     </div>
   );

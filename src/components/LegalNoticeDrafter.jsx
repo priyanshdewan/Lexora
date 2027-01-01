@@ -13,26 +13,28 @@ import { Card } from './ui/Card.jsx';
 import { Input, Textarea } from './ui/FormControls.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 
+const OWN_PAPERS = '[List your own papers here, such as the invoice, agreement, bank memo or letters.]';
+
 /**
- * Generates a court-ready pre-litigation legal notice based on synthesized RAG dossier data.
+ * An editable notice template. Its wording is fixed and does not come from the answer, and the page says so.
  * Supports live customizable party details, A4 legal bond preview, and print/PDF export.
  */
-export const LegalNoticeDrafter = ({ responseData }) => {
+export const LegalNoticeDrafter = ({ dossier }) => {
   const { showToast } = useToast();
   const [copied, setCopied] = useState(false);
   const [isEditMode, setIsEditMode] = useState(false);
 
   const detectedType = useMemo(() => {
-    if (!responseData || !responseData.sources || responseData.sources.length === 0) {
+    if (!dossier || !dossier.sources || dossier.sources.length === 0) {
       return 'general';
     }
-    const docId = responseData.sources[0]?.documentId || '';
+    const docId = dossier.sources[0]?.documentId || '';
     if (docId.includes('ni-act')) return 'ni138';
     if (docId.includes('cpa')) return 'consumer';
     if (docId.includes('tpa')) return 'tenancy';
     if (docId.includes('tm')) return 'trademark';
     return 'general';
-  }, [responseData]);
+  }, [dossier]);
 
   const [noticeType, setNoticeType] = useState(detectedType);
 
@@ -96,19 +98,16 @@ export const LegalNoticeDrafter = ({ responseData }) => {
         return {
           title: 'FORMAL STATUTORY LEGAL NOTICE OF DEMAND',
           dispatchMode: 'REGISTERED POST WITH ACKNOWLEDGMENT DUE & SPEED POST',
-          statuteCite: responseData?.sources?.[0]?.documentTitle || 'Applicable Statutory Provisions',
+          statuteCite: dossier?.sources?.[0]?.documentTitle || 'Applicable Statutory Provisions',
           complianceWindow: '15 (Fifteen) Days from receipt of this notice',
           causeDescription: 'Failure of contractual and statutory obligations causing civil injury and pecuniary loss',
           legalConsequence: 'Institution of competent statutory and civil court proceedings at your sole risk and costs'
         };
     }
-  }, [noticeType, responseData]);
+  }, [noticeType, dossier]);
 
   const formattedNoticeText = useMemo(() => {
-    const documentsList =
-      responseData?.documentChecklist
-        ?.map((d, i) => `    ${String.fromCharCode(65 + i)}. ${d.name} (${d.requiredType})`)
-        .join('\n') || '    A. Relevant transactional receipts and statutory correspondences.';
+    const documentsList = `    ${OWN_PAPERS}`;
 
     return `================================================================================
 ${templateConfig.title}
@@ -178,7 +177,7 @@ Enrollment No: ${advocateBarCouncil}`;
     recipientName,
     recipientAddress,
     disputedAmount,
-    responseData
+    dossier
   ]);
 
   const handleCopyNotice = async () => {
@@ -236,7 +235,7 @@ Enrollment No: ${advocateBarCouncil}`;
             </h3>
           </div>
           <p className="text-xs text-[var(--text-muted)]">
-            An editable draft based on the law and deadlines in your guidance.
+            A fixed template you can edit. Its wording is not checked against your sources, so have a lawyer review it before you send it.
           </p>
         </div>
 
@@ -431,7 +430,7 @@ Enrollment No: ${advocateBarCouncil}`;
             {templateConfig.title}
           </h2>
           <div className="text-xs font-semibold text-slate-900 mt-1">
-            MANDATORY COMPLIANCE WINDOW: {templateConfig.complianceWindow.toUpperCase()}
+            TIME GIVEN TO COMPLY: {templateConfig.complianceWindow.toUpperCase()}
           </div>
         </div>
 
@@ -489,21 +488,7 @@ Enrollment No: ${advocateBarCouncil}`;
           <div className="font-bold text-slate-900 uppercase tracking-wider text-xs">
             SCHEDULE OF RELIED DOCUMENTS PRESERVED IN EVIDENCE:
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-700">
-            {responseData?.documentChecklist?.slice(0, 4).map((doc, idx) => (
-              <div key={idx} className="flex items-start gap-2 bg-slate-50 p-2.5 rounded border border-slate-200">
-                <span className="font-bold text-slate-900">{String.fromCharCode(65 + idx)}.</span>
-                <div>
-                  <div className="font-semibold text-slate-900">{doc.name}</div>
-                  <div className="text-[11px] text-slate-600">{doc.requiredType}</div>
-                </div>
-              </div>
-            )) || (
-              <div className="text-slate-600 italic">
-                Relevant invoices, receipts, and communications appended.
-              </div>
-            )}
-          </div>
+          <p className="text-slate-700">{OWN_PAPERS}</p>
         </div>
 
         {/* Signature Block */}

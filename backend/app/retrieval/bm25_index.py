@@ -1,8 +1,10 @@
 import re
-from typing import Dict, List, Optional
+import threading
+from typing import Dict, Iterable, List, Optional, Tuple
 
 from rank_bm25 import BM25Okapi
 
+from app.retrieval.evidence import COMMON_WORDS
 from app.retrieval.filters import matches_metadata_filter
 from app.schemas.legal import LegalChunk, MetadataFilter, RetrievedChunk
 
@@ -26,39 +28,34 @@ class BM25LegalIndex:
     """In-memory BM25Okapi lexical retriever synchronized with Qdrant chunks."""
 
     def __init__(self) -> None:
-        self._chunks: Dict[str, LegalChunk] = {}
-        self._ordered_ids: List[str] = []
-        self._bm25: Optional[BM25Okapi] = None
+        self._lock = threading.Lock()
+        # Chunks, their order and the index change together, so a search never sees half of an update.
+        self._state: Tuple[Dict[str, LegalChunk], List[str], Optional[BM25Okapi]] = ({}, [], None)
 
     def replace_chunks(self, chunks: List[LegalChunk]) -> None:
-        self._chunks = {c.id: c for c in chunks}
-        self._rebuild()
+        with self._lock:
+            self._build({c.id: c for c in chunks})
 
     def add_chunks(self, chunks: List[LegalChunk]) -> None:
-        if not chunks:
-            return
-        for c in chunks:
-            self._chunks[c.id] = c
-        self._rebuild()
+        with self._lock:
+            self._build({**self._state[0], **{c.id: c for c in chunks}})
 
-    def _rebuild(self) -> None:
-        self._ordered_ids = list(self._chunks.keys())
-        if not self._ordered_ids:
-            self._bm25 = None
-            return
-        corpus_tokens = [
-            tokenize_legal_text(
-                f"{self._chunks[cid].metadata.document_title} "
-                f"{self._chunks[cid].metadata.section_number} "
-                f"{self._chunks[cid].metadata.section_title} "
-                f"{self._chunks[cid].text}"
-            )
-            for cid in self._ordered_ids
-        ]
-        self._bm25 = BM25Okapi(corpus_tokens)
+    def remove_chunks(self, ids: Iterable[str]) -> None:
+        gone = set(ids)
+        if gone:
+            with self._lock:
+                self._build({cid: c for cid, c in self._state[0].items() if cid not in gone})
+
+    def all_chunks(self) -> List[LegalChunk]:
+        return list(self._state[0].values())
+
+    def _build(self, chunks: Dict[str, LegalChunk]) -> None:
+        ids = list(chunks)
+        index = BM25Okapi([tokenize_legal_text(chunks[i].search_text) for i in ids]) if ids else None
+        self._state = (chunks, ids, index)
 
     def count(self) -> int:
-        return len(self._ordered_ids)
+        return len(self._state[1])
 
     def search(
         self,
@@ -66,25 +63,26 @@ class BM25LegalIndex:
         top_k: int = 8,
         metadata_filter: Optional[MetadataFilter] = None,
     ) -> List[RetrievedChunk]:
-        if not self._bm25 or not query.strip():
+        chunks, ordered_ids, index = self._state
+        if not index or not query.strip():
             return []
 
-        q_tokens = tokenize_legal_text(query)
+        q_tokens = [t for t in tokenize_legal_text(query) if t not in COMMON_WORDS]
         if not q_tokens:
             return []
 
-        scores = self._bm25.get_scores(q_tokens)
+        scores = index.get_scores(q_tokens)
         ranked = sorted(
-            zip(self._ordered_ids, scores),
+            zip(ordered_ids, scores),
             key=lambda item: item[1],
             reverse=True,
         )
 
         results: List[RetrievedChunk] = []
-        for rank, (cid, score) in enumerate(ranked, start=1):
+        for cid, score in ranked:
             if score <= 0:
                 continue
-            chunk = self._chunks[cid]
+            chunk = chunks[cid]
             if not matches_metadata_filter(chunk.metadata, metadata_filter):
                 continue
             results.append(

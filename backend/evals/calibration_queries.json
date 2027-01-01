@@ -1,0 +1,247 @@
+[
+ {
+  "id": "cal-01",
+  "query": "I purchased an industrial laptop for 85,000 INR from a registered dealer 4 months ago. The motherboard failed within 30 days and the seller refuses to repair or refund despite 1-year warranty. What is the legal process, which consumer forum handles this, what documents do I need to prepare, and what are my deadlines?",
+  "expected_document_id": "doc-cpa-2019"
+ },
+ {
+  "id": "cal-02",
+  "query": "My commercial tenant has not paid rent for the last 3 months under an unexpired monthly lease deed. I want to terminate the tenancy lawfully and regain physical possession of the shop. How do I serve the statutory notice under the Transfer of Property Act, what are the notice periods, and what civil court steps follow if they refuse to vacate?",
+  "expected_document_id": "doc-tpa-1882"
+ },
+ {
+  "id": "cal-03",
+  "query": "A business client issued a cheque of 4,50,000 INR for goods supplied, which was returned by my bank with the return memo stating 'Funds Insufficient' dated 5 days ago. What is the statutory notice procedure under Section 138 of the Negotiable Instruments Act, what are the mandatory timelines for notice and court complaint, and what documents must be preserved?",
+  "expected_document_id": "doc-ni-act-1881"
+ },
+ {
+  "id": "cal-04",
+  "query": "I want to register a trademark for my software startup under Nice Class 42. What is the procedure for Form TM-A on IP India, what are the official fees for startups, and if a conflicting mark was published in the Trade Marks Journal 2 months ago, how much time do I have to file Form TM-O opposition?",
+  "expected_document_id": "doc-tm-act-1999"
+ },
+ {
+  "id": "cal-05",
+  "query": "The shop will not refund me for a broken phone",
+  "expected_document_id": "doc-cpa-2019"
+ },
+ {
+  "id": "cal-06",
+  "query": "My landlord wants to evict me, what notice must he give?",
+  "expected_document_id": "doc-tpa-1882"
+ },
+ {
+  "id": "cal-07",
+  "query": "How do I file an RTI application?",
+  "expected_document_id": "doc-rti-act-2005"
+ },
+ {
+  "id": "cal-08",
+  "query": "My cheque was dishonoured, what can I do?",
+  "expected_document_id": "doc-ni-act-1881"
+ },
+ {
+  "id": "cal-09",
+  "query": "What are the steps to incorporate a private company?",
+  "expected_document_id": "doc-companies-act-2013"
+ },
+ {
+  "id": "cal-10",
+  "query": "What can I do about this and how?",
+  "expected_document_id": null
+ },
+ {
+  "id": "cal-11",
+  "query": "zxqv blorp",
+  "expected_document_id": null
+ },
+ {
+  "id": "cal-12",
+  "query": "I bought a fridge online and the seller sent a damaged one",
+  "expected_document_id": "doc-cpa-2019"
+ },
+ {
+  "id": "cal-13",
+  "query": "Amazon will not take back a faulty laptop",
+  "expected_document_id": "doc-cpa-2019"
+ },
+ {
+  "id": "cal-14",
+  "query": "Purchased a defective laptop worth 85,000 INR from an online merchant in Mumbai. The merchant refuses repair or replacement despite active statutory warranty. What is the procedure to file a complaint?",
+  "expected_document_id": "doc-cpa-2019"
+ },
+ {
+  "id": "cal-15",
+  "query": "Owner of my flat is not returning my deposit",
+  "expected_document_id": "doc-tpa-1882"
+ },
+ {
+  "id": "cal-16",
+  "query": "My tenant has not paid rent for my shop",
+  "expected_document_id": "doc-tpa-1882"
+ },
+ {
+  "id": "cal-17",
+  "query": "How can I get my house vacated?",
+  "expected_document_id": "doc-tpa-1882"
+ },
+ {
+  "id": "cal-18",
+  "query": "A customer gave me a check and it bounced",
+  "expected_document_id": "doc-ni-act-1881"
+ },
+ {
+  "id": "cal-19",
+  "query": "Payment returned by bank due to insufficient funds",
+  "expected_document_id": "doc-ni-act-1881"
+ },
+ {
+  "id": "cal-20",
+  "query": "Someone copied my logo",
+  "expected_document_id": "doc-tm-act-1999"
+ },
+ {
+  "id": "cal-21",
+  "query": "How do I protect my brand name?",
+  "expected_document_id": "doc-tm-act-1999"
+ },
+ {
+  "id": "cal-22",
+  "query": "Another company is using my brand name",
+  "expected_document_id": "doc-tm-act-1999"
+ },
+ {
+  "id": "cal-23",
+  "query": "How do I start a startup with two founders?",
+  "expected_document_id": "doc-companies-act-2013"
+ },
+ {
+  "id": "cal-24",
+  "query": "How do I register a pvt ltd?",
+  "expected_document_id": "doc-companies-act-2013"
+ },
+ {
+  "id": "cal-25",
+  "query": "How do I get records from a government department?",
+  "expected_document_id": "doc-rti-act-2005"
+ },
+ {
+  "id": "cal-26",
+  "query": "The municipal office did not reply to my RTI",
+  "expected_document_id": "doc-rti-act-2005"
+ },
+ {
+  "id": "cal-27",
+  "query": "I want a divorce",
+  "expected_document_id": null
+ },
+ {
+  "id": "cal-28",
+  "query": "My employer has not paid my salary",
+  "expected_document_id": null
+ },
+ {
+  "id": "cal-29",
+  "query": "Police refused to register my FIR",
+  "expected_document_id": null
+ },
+ {
+  "id": "cal-30",
+  "query": "My neighbour built a wall on my land",
+  "expected_document_id": null
+ },
+ {
+  "id": "cal-31",
+  "query": "How do I get custody of my children?",
+  "expected_document_id": null
+ },
+ {
+  "id": "cal-32",
+  "query": "The bank rejected my home loan",
+  "expected_document_id": null
+ },
+ {
+  "id": "cal-33",
+  "query": "How do I file my income tax return?",
+  "expected_document_id": null
+ },
+ {
+  "id": "cal-34",
+  "query": "My husband is asking for dowry",
+  "expected_document_id": null
+ },
+ {
+  "id": "cal-35",
+  "query": "How do I renew my passport?",
+  "expected_document_id": null
+ },
+ {
+  "id": "cal-36",
+  "query": "A doctor gave my mother the wrong treatment",
+  "expected_document_id": null
+ },
+ {
+  "id": "cal-37",
+  "query": "My bike was stolen from the parking",
+  "expected_document_id": null
+ },
+ {
+  "id": "cal-38",
+  "query": "What is the capital of France?",
+  "expected_document_id": null
+ },
+ {
+  "id": "cal-39",
+  "query": "Write an application letter for two days of leave",
+  "expected_document_id": null
+ },
+ {
+  "id": "cal-40",
+  "query": "How do I complain about a noisy restaurant?",
+  "expected_document_id": null
+ },
+ {
+  "id": "cal-41",
+  "query": "What is the penalty for cutting a tree?",
+  "expected_document_id": null
+ },
+ {
+  "id": "cal-42",
+  "query": "How do I change my name?",
+  "expected_document_id": null
+ },
+ {
+  "id": "cal-43",
+  "query": "Can I keep a dog in my building?",
+  "expected_document_id": null
+ },
+ {
+  "id": "cal-44",
+  "query": "How do I open a bank account for my son?",
+  "expected_document_id": null
+ },
+ {
+  "id": "cal-45",
+  "query": "Who decides the date of an election?",
+  "expected_document_id": null
+ },
+ {
+  "id": "cal-46",
+  "query": "Is it an offence to record a phone call?",
+  "expected_document_id": null
+ },
+ {
+  "id": "cal-47",
+  "query": "How do I get a birth certificate?",
+  "expected_document_id": null
+ },
+ {
+  "id": "cal-48",
+  "query": "What must a new company file before it starts business?",
+  "expected_document_id": "doc-companies-act-2013"
+ },
+ {
+  "id": "cal-49",
+  "query": "Is it too late to complain about a washing machine I bought long ago?",
+  "expected_document_id": "doc-cpa-2019"
+ }
+]

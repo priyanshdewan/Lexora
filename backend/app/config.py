@@ -44,13 +44,14 @@ class Settings(BaseSettings):
     # Phase 3: Grounded Generation & FastAPI
     llm_provider: Literal["openai", "deterministic"] = "deterministic"
     llm_model: str = "gpt-4o-mini"
-    min_evidence_score: float = 0.28
-    min_evidence_coverage: float = 0.15
+    # Used until the setup has been measured with `python -m evals.calibrate` (see retrieval/evidence.py)
+    min_evidence: float = 4.0
     api_cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
 
     # Phase 6: Security, Database, Object Storage & Deployment
     require_auth: bool = False
-    api_keys: str = "dev-admin-key:admin,dev-analyst-key:analyst,dev-viewer-key:viewer"
+    # "key:role" pairs separated by commas. There are no default keys.
+    api_keys: str = ""
     database_url: str = "sqlite:///./data/lexora_audit.db"
     object_storage_backend: Literal["local", "s3"] = "local"
     object_storage_path: str = "./data/uploads"

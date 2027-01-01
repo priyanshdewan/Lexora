@@ -1,47 +1,48 @@
-from typing import Any, Callable, Dict, List
+from datetime import date
+from typing import Any, Callable, Dict, Iterable, List, Optional
 
 from app.generation.generator import GroundedLegalGenerator
-from app.generation.verifier import CitationVerifier
+from app.generation.verifier import ClaimVerifier
 from app.pipeline import BasicRAGPipeline
-from app.schemas.dossier import ProcedureStep
-from app.schemas.legal import MetadataFilter
+from app.schemas.dossier import QueryRequest
+from app.schemas.legal import LegalChunk, LegalChunkMetadata, provision_key
+from app.workflows.ask import ask, limits_of
 
+_TEXT = {"type": "string"}
+_DATE = {"type": "string", "format": "date", "description": "Use the wording in force on this day (default: today)"}
 
 MCP_TOOL_SCHEMAS: List[Dict[str, Any]] = [
     {
         "name": "search_statutes",
-        "description": "Run hybrid BM25 + Qdrant search with optional metadata filters across Lexora's statutory corpus.",
+        "description": "Search the library. Returns exact passages with their source, version and dates.",
         "inputSchema": {
             "type": "object",
             "properties": {
-                "query": {"type": "string"},
-                "top_k": {"type": "integer", "default": 4},
-                "document_id": {"type": "string"},
-                "max_tier": {"type": "integer"},
+                "query": _TEXT, "top_k": {"type": "integer", "default": 4}, "document_id": _TEXT,
+                "max_tier": {"type": "integer"}, "event_date": _DATE, "state": _TEXT,
             },
             "required": ["query"],
         },
     },
     {
         "name": "verify_citation",
-        "description": "Verify whether a cited statute section exists in the retrieved statutory corpus.",
+        "description": "Check that a section contains the quoted words, and that a claim says no more than the quote.",
         "inputSchema": {
             "type": "object",
             "properties": {
-                "query": {"type": "string"},
-                "source_citation": {"type": "string"},
+                "document_title": _TEXT, "section_number": _TEXT, "quote": _TEXT, "claim": _TEXT,
+                "event_date": _DATE, "state": _TEXT,
             },
-            "required": ["query", "source_citation"],
+            "required": ["document_title", "section_number", "quote"],
         },
     },
     {
         "name": "draft_procedural_dossier",
-        "description": "Generate a verified 10-step procedural legal dossier with conflict detection and abstention.",
+        "description": "Answer a question with checked quotes, or say that the library does not cover it.",
         "inputSchema": {
             "type": "object",
             "properties": {
-                "query": {"type": "string"},
-                "top_k": {"type": "integer", "default": 4},
+                "query": _TEXT, "top_k": {"type": "integer", "default": 4}, "event_date": _DATE, "state": _TEXT,
             },
             "required": ["query"],
         },
@@ -50,15 +51,12 @@ MCP_TOOL_SCHEMAS: List[Dict[str, Any]] = [
 
 
 class LexoraMCPToolset:
-    """MCP-compatible tool registry exposing Lexora's verified legal RAG capabilities."""
+    """Tools for other assistants. They see only the source tiers the caller's role may see."""
 
-    def __init__(
-        self,
-        pipeline: BasicRAGPipeline,
-        generator: GroundedLegalGenerator,
-    ) -> None:
+    def __init__(self, pipeline: BasicRAGPipeline, generator: GroundedLegalGenerator, tiers: Iterable[int]) -> None:
         self.pipeline = pipeline
         self.generator = generator
+        self.tiers = list(tiers)
         self._handlers: Dict[str, Callable[..., Dict[str, Any]]] = {
             "search_statutes": self.search_statutes,
             "verify_citation": self.verify_citation,
@@ -73,39 +71,35 @@ class LexoraMCPToolset:
             raise ValueError(f"Unknown MCP tool: {name}")
         return self._handlers[name](**arguments)
 
-    def search_statutes(
-        self,
-        query: str,
-        top_k: int = 4,
-        document_id: str | None = None,
-        max_tier: int | None = None,
+    def search_statutes(self, query: str, top_k: int = 4, **options: Any) -> Dict[str, Any]:
+        req = QueryRequest(query=query, top_k=top_k, **options)
+        found = self.pipeline.retrieve_hybrid(req.query, top_k=req.top_k, metadata_filter=limits_of(req, self.tiers))
+        return {"results": [r.model_dump(mode="json", exclude={"chunk": {"metadata": {"search_terms"}}}) for r in found]}
+
+    def verify_citation(
+        self, document_title: str, section_number: str, quote: str, claim: Optional[str] = None,
+        event_date: Optional[date] = None, state: Optional[str] = None,
     ) -> Dict[str, Any]:
-        meta_filter = MetadataFilter(document_id=document_id, max_tier=max_tier)
-        results = self.pipeline.retrieve_hybrid(query=query, top_k=top_k, metadata_filter=meta_filter)
-        return {"results": [r.model_dump() for r in results]}
-
-    def verify_citation(self, query: str, source_citation: str) -> Dict[str, Any]:
-        retrieved = self.pipeline.retrieve_hybrid(query=query, top_k=4)
-        step = ProcedureStep(
-            stepNumber=1,
-            action="Citation Check",
-            whatYouNeedToDo="",
-            whyRequired="",
-            documentsRequired="",
-            whereToSubmit="",
-            fees="",
-            expectedNextStep="",
-            deadline="",
-            source=source_citation,
+        where = limits_of(QueryRequest(query=document_title, event_date=event_date, state=state), self.tiers)
+        wanted = provision_key(
+            LegalChunk(id="", text="", metadata=LegalChunkMetadata(
+                document_id="", document_title=document_title, section_number=section_number))
         )
-        verified, unverified = CitationVerifier.verify_steps([step], retrieved)
-        return {
-            "is_verified": len(verified) > 0 and len(unverified) == 0,
-            "verified": verified,
-            "unverified": unverified,
-        }
+        same = [c for c in self.pipeline.usable_chunks(where) if provision_key(c) == wanted]
+        if not same:
+            return {"is_verified": False, "reason": "That section is not in the library for this date, place and role."}
+        for chunk in same:
+            start = chunk.text.find(quote) if quote.strip() else -1
+            if start < 0:
+                continue
+            made = self.generator.make_claim(chunk, "rule", start, start + len(quote), text=claim)
+            problem = ClaimVerifier.problem(made, chunk)
+            return {
+                "is_verified": problem is None, "reason": problem or "The source supports it.",
+                "page": made.pageNumber, "version": chunk.metadata.version, "provenance": chunk.metadata.provenance,
+            }
+        return {"is_verified": False, "reason": "The quoted words are not in that section."}
 
-    def draft_procedural_dossier(self, query: str, top_k: int = 4) -> Dict[str, Any]:
-        retrieved = self.pipeline.retrieve_hybrid(query=query, top_k=top_k)
-        dossier = self.generator.generate(query=query, retrieved=retrieved)
-        return dossier.model_dump()
+    def draft_procedural_dossier(self, query: str, top_k: int = 4, **options: Any) -> Dict[str, Any]:
+        req = QueryRequest(query=query, top_k=top_k, **options)
+        return ask(self.pipeline, self.generator, req, self.tiers).model_dump(mode="json")

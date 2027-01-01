@@ -1,68 +1,60 @@
-# Lexora: Procedural Legal Intelligence Platform
+# Lexora
 
-Lexora is an institutional procedural legal intelligence system engineered with Retrieval-Augmented Generation (RAG). It synthesizes complex statutory codes, procedural rules, and gazette notifications into structured, actionable legal dossiers with zero hallucination.
+Lexora answers questions about Indian legal procedure with exact quotes from the law. Each quote shows its section and page. If the library does not cover a question, Lexora says so.
 
----
+It is not legal advice, and no lawyer has reviewed its answers.
 
-## Key Capabilities
+## How it works
 
-- **Factual Legal Query Processing**: Automatically parses dispute narratives, extracts statutory objectives, maps jurisdiction, and classifies matter categories (consumer disputes, cheque dishonor, tenancy eviction, administrative appeals, commercial recovery, unpaid remuneration).
-- **6-Tier Authority Hierarchy**: Automatically ranks legal authority according to institutional precedence:
-  - Tier 1: Parliamentary / Primary Legislative Acts
-  - Tier 2: Statutory Procedural Rules
-  - Tier 3: Government Gazette Notifications and Circulars
-  - Tier 4: Administrative Regulatory Guidelines
-  - Tier 5: Prescribed Statutory Forms and Affidavits
-  - Tier 6: High Court and Forum Practice Directions
-- **Statutory Conflict Detection**: Scans overlapping legal sources to detect and highlight timeline or requirement discrepancies instead of guessing.
-- **10-Step Structured Procedural Dossier**: Produces exhaustive step cards with actions, legal justifications, competent filing registries, prescribed court fees, and limitation deadlines.
-- **Interactive Evidence Checklist**: Dynamic, actionable evidence checklist indicating required document form (original, certified copy, attested photocopy), evidentiary purpose, and submission destination.
-- **Strict Hallucination Prevention Firewall**: Operates on a verified statutory corpus. When provisions are missing or unverifiable, the system enforces a strict fallback: *"I could not find sufficient information in the provided legal documents to verify this requirement."*
-- **Split-Pane Agent Workspace**: Real-time agent thought stream, live millisecond retrieval metrics, and multi-tab dossier inspector.
-- **Knowledge Base & Corpus Uploader**: Comes pre-indexed with 6 foundational statutory codes and supports indexing custom acts and notifications.
+- **Website** (`src/`): React 19, Vite 6 and Tailwind CSS v4. It holds no legal text search of its own; every answer comes from the server.
+- **Server** (`backend/`): FastAPI, Qdrant and BM25 search, evidence and quote checks, and a log that does not store the questions.
+- **Library** (`backend/app/ingestion/official_corpus.json`): 20 sections from 6 acts, taken word for word from [India Code](https://indiacode.gov.in), with page numbers, dates and checksums. Rebuild it with `python -m scripts.build_official_corpus`.
 
----
+What the library covers: consumer complaints, lease notices, trade marks, company registration, bounced cheques and right to information requests. Fees and forms are mostly set by rules that are not in the library yet, so Lexora reports them as not stated.
 
-## Tech Stack
+## Run it on your computer
 
-- **Frontend**: React 19, Vite 6
-- **Styling**: Tailwind CSS v4
-- **Animation & Physics**: GSAP 3, Anime.js 4, Motion 12
-- **Iconography**: Lucide React (vector SVG)
-- **Tooling**: Node.js, PostCSS
+You need Node.js 20 or later and Python 3.12 or later. Start the server first:
 
----
-
-## Getting Started
-
-### Prerequisites
-- Node.js 18+
-- npm 9+
-
-### Installation
 ```bash
-# Clone repository
-git clone https://github.com/priyanshdewan/Lexora.git
-cd Lexora
-
-# Install dependencies
-npm install
+cd backend
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+EMBEDDING_PROVIDER=local-hash .venv/bin/uvicorn app.main:app --port 8000
 ```
 
-### Development
+Then, in a second terminal, the website:
+
 ```bash
-# Start local development server
+npm install
 npm run dev
 ```
 
-### Production Build
-```bash
-# Build optimized production bundle
-npm run build
+Open http://localhost:3000. The website passes `/api` on to the server. To use another address, set `LEXORA_API_URL` in a `.env` file in this folder.
 
-# Preview production build locally
-npm run preview -- --port 3000
+Without sign-in (the default), anyone who can reach the server can ask questions and add sources. Keep it on your own computer, or turn on `REQUIRE_AUTH`.
+
+## Run it with Docker
+
+Create a `.env` file in this folder. Make each key with `openssl rand -hex 24`:
+
 ```
+API_KEYS=<website key>:viewer,<your key>:admin
+LEXORA_UI_API_KEY=<website key>
+```
+
+Then run `docker compose up --build`. The website adds its key on its own server, so the browser never sees it. A `viewer` key only reads sources of tiers 1 to 4. An `analyst` key also lets every visitor add sources. Change the database and storage passwords in `docker-compose.yml` before you use it anywhere else.
+
+## Check it
+
+```bash
+cd backend
+.venv/bin/python -m pytest -q
+.venv/bin/python -m evals.runner
+.venv/bin/python -m evals.runner --workflow
+```
+
+After changing the embedding or reranker, run `python -m evals.calibrate --save`. Scores from different setups are not comparable, so each needs its own minimum.
 
 ---
 

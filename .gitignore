@@ -42,6 +42,7 @@ backend/.pytest_cache/
 update_theme*.py
 test_*.py
 test_*.js
+!backend/tests/*.py
 
 # Agent & Skill metadata (stored in background only)
 GEMINI.md

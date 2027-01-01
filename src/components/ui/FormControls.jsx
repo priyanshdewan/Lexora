@@ -126,6 +126,7 @@ Textarea.displayName = 'Textarea';
  */
 export const Select = React.forwardRef(({
   label,
+  error,
   id,
   required,
   className = '',
@@ -151,11 +152,22 @@ export const Select = React.forwardRef(({
         ref={ref}
         id={fieldId}
         required={required}
-        className={`${baseFieldClasses} px-3.5 py-2.5 text-base min-h-11 border-[var(--border-strong)] hover:border-[var(--text-muted)] ${className}`}
+        aria-invalid={error ? 'true' : undefined}
+        aria-describedby={error ? `${fieldId}-error` : undefined}
+        className={`${baseFieldClasses} px-3.5 py-2.5 text-base min-h-11 ${
+          error
+            ? 'border-[var(--status-danger)] focus-visible:ring-[var(--status-danger)]'
+            : 'border-[var(--border-strong)] hover:border-[var(--text-muted)]'
+        } ${className}`}
         {...props}
       >
         {children}
       </select>
+      {error && (
+        <p id={`${fieldId}-error`} role="alert" className="text-xs text-[var(--status-danger)] font-medium">
+          {error}
+        </p>
+      )}
     </div>
   );
 });

@@ -37,7 +37,7 @@ export const TermsView = () => {
           2. Nature of Guidance and No Legal Representation
         </h2>
         <p className="leading-relaxed text-[var(--text-secondary)]">
-          The information, workflows, checklists, and document citations provided by this system are compiled for educational and procedural clarification purposes only. You must verify all dates, court fees, jurisdiction boundaries, and filing requirements directly with the competent court registry or statutory authority before initiating any legal action.
+          The information, quotes and document citations provided by this system are compiled for educational and procedural clarification purposes only. You must verify all dates, court fees, jurisdiction boundaries, and filing requirements directly with the competent court registry or statutory authority before initiating any legal action.
         </p>
       </section>
 

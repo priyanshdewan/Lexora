@@ -3,7 +3,7 @@ from abc import ABC, abstractmethod
 from typing import List
 
 from app.config import Settings
-from app.retrieval.bm25_index import tokenize_legal_text
+from app.retrieval.evidence import evidence_score
 from app.schemas.legal import RetrievedChunk
 
 SECTION_REF_RE = re.compile(
@@ -38,10 +38,10 @@ class NoOpReranker(BaseReranker):
 class LegalLexicalTierReranker(BaseReranker):
     """
     Deterministic offline reranker combining:
-      - Fused RRF baseline score
-      - Exact statutory citation boost (Section/Rule/Form matches)
-      - Query token coverage
-      - Authority tier precedence (Tier 1 > Tier 2 > ... > Tier 6)
+      - the fused RRF position
+      - how well the passage covers the question (see evidence.py)
+      - an exact match on a section, rule or form the user named
+      - the tier of the source, counted only when its text came from an official publisher
     """
 
     def rerank(
@@ -53,38 +53,21 @@ class LegalLexicalTierReranker(BaseReranker):
         if not candidates:
             return []
 
-        q_lower = query.lower()
-        q_tokens = set(tokenize_legal_text(query))
-        q_refs = {m.group(0).lower() for m in SECTION_REF_RE.finditer(q_lower)}
-        max_rrf = max(c.score for c in candidates) or 1.0
+        named = {m.group(0).lower() for m in SECTION_REF_RE.finditer(query)}
+        best_rrf = max(c.score for c in candidates) or 1.0
+        coverage = {c.chunk.id: evidence_score(query, c.chunk) for c in candidates}
+        best_coverage = max(coverage.values()) or 1.0
 
         rescored: List[RetrievedChunk] = []
         for item in candidates:
             meta = item.chunk.metadata
-            haystack = (
-                f"{meta.document_title} {meta.section_number} {meta.clause or ''} "
-                f"{meta.section_title} {item.chunk.text}"
-            ).lower()
-            doc_tokens = set(tokenize_legal_text(haystack))
-
-            norm_rrf = item.score / max_rrf
-            coverage = len(q_tokens & doc_tokens) / max(len(q_tokens), 1)
-            citation_bonus = 0.0
-            for ref in q_refs:
-                if ref in haystack:
-                    citation_bonus += 0.35
-
-            tier_bonus = max(0.0, (7 - meta.tier) / 6.0) * 0.08
-            final_score = (0.45 * norm_rrf) + (0.35 * coverage) + citation_bonus + tier_bonus
-
-            rescored.append(
-                item.model_copy(
-                    update={
-                        "score": float(round(final_score, 6)),
-                        "rerank_score": float(round(final_score, 6)),
-                    }
-                )
+            heading = f"{meta.document_title} {meta.section_number} {meta.section_title}".lower()
+            exact = 0.35 * sum(1 for ref in named if re.search(rf"\b{re.escape(ref)}\b", heading))
+            tier = max(0.0, (7 - meta.tier) / 6.0) * 0.08 if meta.provenance == "official" else 0.0
+            score = round(
+                0.25 * item.score / best_rrf + 0.55 * coverage[item.chunk.id] / best_coverage + exact + tier, 6
             )
+            rescored.append(item.model_copy(update={"score": score, "rerank_score": score}))
 
         rescored.sort(key=lambda r: r.score, reverse=True)
         return rescored[:top_k]
@@ -156,12 +139,9 @@ class CrossEncoderReranker(BaseReranker):
 
 def build_reranker(settings: Settings) -> BaseReranker:
     if settings.reranker_provider == "cohere":
-        if settings.cohere_api_key:
-            return CohereReranker(
-                api_key=settings.cohere_api_key,
-                model=settings.cohere_rerank_model,
-            )
-        return LegalLexicalTierReranker()
+        if not settings.cohere_api_key:
+            raise ValueError("RERANKER_PROVIDER=cohere needs COHERE_API_KEY")
+        return CohereReranker(api_key=settings.cohere_api_key, model=settings.cohere_rerank_model)
 
     if settings.reranker_provider == "cross-encoder":
         return CrossEncoderReranker(model_name=settings.reranker_model)

@@ -8,8 +8,9 @@ from app.ingestion.pdf_loader import ExtractedPage
 from app.schemas.legal import LegalChunk, LegalChunkMetadata
 
 SECTION_HEADING_RE = re.compile(
-    r"^(?:Section|Article|Rule|Regulation|Order|Clause)\s+[\dA-Za-z\(\)\-]+[^\n]*",
-    re.IGNORECASE | re.MULTILINE,
+    # "Section 138: Dishonour of cheque", or the style used in the acts: "138. Dishonour of cheque.—"
+    r"^(?:(?:Section|Article|Rule|Regulation|Order|Clause)\s+\d[\dA-Za-z\(\)\-]*[^\n]*|\d{1,3}[A-Z]{0,2}\.\s+[A-Z][^\n]*?[—–][^\n]*)",
+    re.MULTILINE,
 )
 TABLE_BLOCK_RE = re.compile(r"(?:^\|[^\n]*\|[ \t]*(?:\n|$))+", re.MULTILINE)
 
@@ -36,9 +37,14 @@ class LegalStructureChunker:
     ) -> List[LegalChunk]:
         chunks: List[LegalChunk] = []
         chunk_counter = 0
+        open_section = None  # a section that began on an earlier page and runs on
 
         for page in pages:
             sections = self._split_by_legal_headings(page.text)
+            if open_section and sections and sections[0][0] in ("General", "Preamble"):
+                sections[0] = (*open_section, sections[0][2])
+            if sections and sections[-1][0] not in ("General", "Preamble"):
+                open_section = sections[-1][:2]
             for section_number, section_title, section_body in sections:
                 segments = self._split_preserving_tables(section_body)
                 for is_table, segment_text in segments:
@@ -51,29 +57,19 @@ class LegalStructureChunker:
                         if not text:
                             continue
                         meta = LegalChunkMetadata(
-                            document_id=base_metadata["document_id"],
-                            document_title=base_metadata["document_title"],
-                            category=base_metadata.get("category", "statute"),
-                            tier=base_metadata.get("tier", 1),
-                            authority=base_metadata.get("authority", "Designated Statutory Authority"),
-                            jurisdiction=base_metadata.get("jurisdiction", "National"),
-                            publication_date=base_metadata.get("publication_date"),
-                            effective_date=base_metadata.get("effective_date"),
+                            **base_metadata,
                             section_number=section_number,
-                            clause=base_metadata.get("clause"),
-                            page_number=page.page_number,
                             section_title=section_title,
+                            page_number=page.page_number,
+                            page_map=[(0, page.page_number)],
                             chunk_index=chunk_counter,
                             has_table=is_table,
-                            fees=base_metadata.get("fees"),
-                            deadlines=base_metadata.get("deadlines"),
-                            portal=base_metadata.get("portal"),
-                            source_path=base_metadata.get("source_path"),
+                            extraction_quality=page.quality,
                         )
                         chunk_id = str(
                             uuid.uuid5(
                                 uuid.NAMESPACE_DNS,
-                                f"{meta.document_id}:{meta.page_number}:{meta.section_number}:{chunk_counter}",
+                                f"{meta.document_id}:{meta.version}:{meta.page_number}:{meta.section_number}:{chunk_counter}",
                             )
                         )
                         chunks.append(LegalChunk(id=chunk_id, text=text, metadata=meta))
@@ -98,10 +94,12 @@ class LegalStructureChunker:
             end = matches[i + 1].start() if i + 1 < len(matches) else len(text)
             body = text[start:end].strip()
 
-            # Extract e.g. "Section 138" from "Section 138: Dishonour of Cheque"
-            parts = re.split(r"[:\-–]", heading_line, maxsplit=1)
-            sec_num = parts[0].strip()
-            sec_title = parts[1].strip() if len(parts) > 1 else heading_line
+            numbered = re.match(r"(\d{1,3}[A-Z]{0,2})\.\s+(.*?)\s*\.?\s*[—–]", heading_line)
+            if numbered:
+                sec_num, sec_title = f"Section {numbered.group(1)}", numbered.group(2)
+            else:
+                named = re.match(r"(\w+\s+[\dA-Za-z\(\)\-]+)\s*[:.\-–—]*\s*(.*)", heading_line)
+                sec_num, sec_title = named.group(1), named.group(2) or heading_line
             blocks.append((sec_num, sec_title, body))
 
         return blocks

@@ -5,23 +5,23 @@ import { useLenisScroll } from './smooth/LenisProvider.jsx';
 const STEPS = [
   {
     title: 'It reads your question',
-    body: 'Lexora picks out the kind of dispute, what you want to achieve and the facts you have given.'
+    body: 'A long question is split into its parts, so that each part gets its own search.'
   },
   {
     title: 'It searches the legal library',
-    body: 'Your words are matched against the sections stored in Legal sources, including any you have added yourself.'
+    body: 'Only law that was in force on your date, and that applies in your state, is considered.'
   },
   {
-    title: 'It puts the strongest authority first',
-    body: 'An act of Parliament outranks a rule, and a rule outranks a guideline. Results are ordered that way.'
+    title: 'It checks that the law is on topic',
+    body: 'A section has to be about your problem, not just share a few words with it. Weak matches are dropped.'
   },
   {
-    title: 'It looks for contradictions',
-    body: 'If two sources appear to disagree about a deadline or a requirement, you see both instead of a guess.'
+    title: 'It checks every quote',
+    body: 'Each statement must match the words of its source. Anything that does not match is left out.'
   },
   {
-    title: 'It writes your guidance',
-    body: 'You get the steps, fees, deadlines, a document checklist and a draft notice, each tied to its source.'
+    title: 'It shows what the law says, and what it doesn’t',
+    body: 'You get deadlines, filing rules and consequences with their section and page. If a fee or a deadline is not in the sources, Lexora tells you so.'
   }
 ];
 
@@ -53,7 +53,7 @@ export const PerformanceSection = ({ onAsk }) => {
     <div className="lexora-wrap pt-16 sm:pt-24" style={{ paddingBottom: 'var(--space-section)' }}>
       <h1 className="lexora-display max-w-[12em]">How an answer is put together</h1>
       <p className="lexora-lede mt-7" style={{ marginBottom: 'clamp(4rem, 9vw, 8rem)' }}>
-        Five things happen between your question and your guidance. You can check the source behind each result.
+        Five things happen between your question and your guidance. You can check the source behind each line.
       </p>
 
       <div ref={threadRef} className="thread">
@@ -71,7 +71,7 @@ export const PerformanceSection = ({ onAsk }) => {
       <section aria-labelledby="tiers-title" className="grid lg:grid-cols-2 gap-12 lg:gap-24" style={{ paddingTop: 'var(--space-section)' }}>
         <div>
           <h2 id="tiers-title" className="lexora-display">Which source wins</h2>
-          <p className="lexora-lede mt-7">Every source belongs to one of six tiers. When several apply, the higher tier is shown first.</p>
+          <p className="lexora-lede mt-7">Official sources belong to one of six tiers. When several answer your question equally well, the higher tier comes first.</p>
         </div>
         <ol className="space-y-2">
           {TIERS.map((tier, i) => (

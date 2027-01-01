@@ -11,14 +11,13 @@ import {
 } from 'lucide-react';
 import { useDialogFocus } from './useDialogFocus.js';
 import { useTheme } from '../../context/ThemeContext.jsx';
-import { ragEngine } from '../../services/ragEngine.js';
 import { animatePanelEntrance } from '../../utils/motion.js';
 
 /**
  * Keyboard-first Command Palette (Ctrl+K / Cmd+K) for instant navigation,
- * verified scenario execution, and theme toggling.
+ * example questions, and theme toggling.
  */
-export const CommandPalette = ({ isOpen, onOpen, onClose, onSelectScenario, onNavigate }) => {
+export const CommandPalette = ({ isOpen, onOpen, onClose, onSelectScenario, onNavigate, docCount }) => {
   const { isDark, toggleTheme } = useTheme();
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -26,15 +25,13 @@ export const CommandPalette = ({ isOpen, onOpen, onClose, onSelectScenario, onNa
   const inputRef = useRef(null);
   useDialogFocus(isOpen, dialogRef);
 
-  const docCount = ragEngine.getAllDocuments().length;
-
   const actions = useMemo(
     () => [
       {
         id: 'sc-consumer',
         title: 'A purchase went wrong',
         subtitle: 'Defective laptop, 15-day notice under CPA 2019 Section 35',
-        category: 'Verified Scenarios',
+        category: 'Examples',
         icon: Scale,
         onRun: () => {
           onSelectScenario(
@@ -47,7 +44,7 @@ export const CommandPalette = ({ isOpen, onOpen, onClose, onSelectScenario, onNa
         id: 'sc-cheque',
         title: 'A cheque has bounced',
         subtitle: 'Section 138 statutory demand notice and 30-day complaint window',
-        category: 'Verified Scenarios',
+        category: 'Examples',
         icon: Scale,
         onRun: () => {
           onSelectScenario(
@@ -60,7 +57,7 @@ export const CommandPalette = ({ isOpen, onOpen, onClose, onSelectScenario, onNa
         id: 'sc-tenancy',
         title: 'A tenant has stopped paying',
         subtitle: 'Eviction notice, rent arrears, and Transfer of Property Act',
-        category: 'Verified Scenarios',
+        category: 'Examples',
         icon: Scale,
         onRun: () => {
           onSelectScenario(
@@ -73,7 +70,7 @@ export const CommandPalette = ({ isOpen, onOpen, onClose, onSelectScenario, onNa
         id: 'sc-trademark',
         title: 'A trademark needs protecting',
         subtitle: 'Form TM-A & Form TM-O timelines under Trade Marks Act 1999',
-        category: 'Verified Scenarios',
+        category: 'Examples',
         icon: Scale,
         onRun: () => {
           onSelectScenario(
@@ -107,7 +104,7 @@ export const CommandPalette = ({ isOpen, onOpen, onClose, onSelectScenario, onNa
       {
         id: 'nav-corpus',
         title: 'Legal sources',
-        subtitle: `Browse the ${docCount} acts and rules Lexora reads`,
+        subtitle: docCount ? `Browse the ${docCount} acts and rules Lexora reads` : 'Browse the acts and rules Lexora reads',
         category: 'Navigation',
         icon: Database,
         onRun: () => {

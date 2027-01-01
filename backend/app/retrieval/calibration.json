@@ -1,0 +1,11 @@
+{
+  "setups": {
+    "local-hash + lexical-tier": {
+      "min_evidence": 5.5,
+      "min_rank_score": null,
+      "accuracy": 0.9737,
+      "queries": 49,
+      "measured_on": "2027-01-01"
+    }
+  }
+}

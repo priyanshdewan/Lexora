@@ -1,0 +1,135 @@
+{
+  "about": "Everyday words that help Lexora find the right act and section. They are used only for searching. They are never shown to the user and never count as evidence.",
+  "weak_words": "phone mobile house room shop store company companies business online order records information public property transfer protection trade marks goods item delivery product customer returned appeal application account office municipality municipal government govt ministry panchayat",
+  "documents": {
+    "doc-cpa-2019": {
+      "start_here": "Section 35",
+      "words": "consumer customer buyer bought buy purchased purchase purchasing product products goods item seller shop shopkeeper dealer retailer store warranty guarantee refund refunds replacement replace defective defect faulty broken repair overcharged overcharge online order delivery delivered laptop phone mobile fridge appliance courier",
+      "sections": {
+        "Section 34": "which forum court where jurisdiction",
+        "Section 35": "file complaint how",
+        "Section 39": "refund replace replacement compensation result order",
+        "Section 41": "appeal lost against order decision",
+        "Section 69": "late deadline deadlines limit limitation how long time years"
+      }
+    },
+    "doc-tpa-1882": {
+      "start_here": "Section 106",
+      "words": "rent rental rented renting tenant tenants tenancy landlord landlords landlady lessor lessee lease leased flat apartment house room premises evict evicted evicting eviction vacate deposit",
+      "sections": {
+        "Section 106": "notice terminate termination end monthly how much deadline",
+        "Section 108": "pay paid paying possession handover rent arrears",
+        "Section 111": "end ends expiry expired forfeiture"
+      },
+      "gaps": {
+        "*": "Many states have their own rent laws. They are not in the library.",
+        "deposit": "These sections say nothing about security deposits."
+      }
+    },
+    "doc-tm-act-1999": {
+      "start_here": "Section 18",
+      "words": "trademark trademarks trademarked logo logos brand brands branding tagline slogan copied copycat infringement infringing",
+      "sections": {
+        "Section 18": "register registering registration apply application",
+        "Section 21": "oppose opposing opposition object journal published deadline conflicting",
+        "Section 29": "copied copying copycat using similar infringe infringement infringing stop competitor"
+      }
+    },
+    "doc-companies-act-2013": {
+      "start_here": "Section 7",
+      "words": "company companies incorporate incorporated incorporating incorporation startup startups pvt ltd director directors shareholder shareholders founder founders mca roc spice",
+      "sections": {
+        "Section 7": "register registering start starting form documents new",
+        "Section 10A": "inc-20a declaration commencement begin deadline capital after"
+      }
+    },
+    "doc-ni-act-1881": {
+      "start_here": "Section 138",
+      "words": "cheque cheques bounce bounced bouncing dishonored dishonoured dishonour insufficient funds drawer memo",
+      "sections": {
+        "Section 138": "notice demand deadline returned bounce bounced bouncing unpaid",
+        "Section 142": "complaint court magistrate where file"
+      }
+    },
+    "doc-rti-act-2005": {
+      "start_here": "Section 6",
+      "words": "rti pio cpio spio government govt ministry municipality municipal panchayat records information public",
+      "sections": {
+        "Section 6": "apply application request how ask file records get obtain",
+        "Section 7": "reply response days deadline rejected refused time",
+        "Section 19": "appeal ignored replied refused rejected answered no reply commission"
+      }
+    }
+  },
+  "read_together": {
+    "doc-cpa-2019:Section 35": [
+      "Section 34",
+      "Section 36",
+      "Section 69"
+    ],
+    "doc-cpa-2019:Section 34": [
+      "Section 35",
+      "Section 69"
+    ],
+    "doc-cpa-2019:Section 39": [
+      "Section 35",
+      "Section 69"
+    ],
+    "doc-cpa-2019:Section 38": [
+      "Section 35",
+      "Section 69"
+    ],
+    "doc-cpa-2019:Section 69": [
+      "Section 35"
+    ],
+    "doc-tpa-1882:Section 106": [
+      "Section 111",
+      "Section 108"
+    ],
+    "doc-tpa-1882:Section 108": [
+      "Section 106",
+      "Section 111"
+    ],
+    "doc-tpa-1882:Section 111": [
+      "Section 106",
+      "Section 108"
+    ],
+    "doc-ni-act-1881:Section 138": [
+      "Section 142"
+    ],
+    "doc-ni-act-1881:Section 142": [
+      "Section 138"
+    ],
+    "doc-rti-act-2005:Section 6": [
+      "Section 7",
+      "Section 19"
+    ],
+    "doc-rti-act-2005:Section 7": [
+      "Section 6",
+      "Section 19"
+    ],
+    "doc-rti-act-2005:Section 19": [
+      "Section 7"
+    ],
+    "doc-companies-act-2013:Section 7": [
+      "Section 10A"
+    ],
+    "doc-tm-act-1999:Section 18": [
+      "Section 21"
+    ]
+  },
+  "not_covered": {
+    "family law": "divorce divorced marriage married wife husband custody alimony maintenance dowry adoption",
+    "wills and inheritance": "inheritance inherit inherited will probate succession heir heirs ancestral",
+    "employment": "salary salaries employer employee employees fired resignation gratuity provident pf wages workplace job overtime maternity harassment",
+    "tax": "tax taxes gst itr tds customs income",
+    "criminal matters and police": "police fir arrested arrest bail theft stolen stole murder assault kidnapped robbery snatched",
+    "online fraud": "upi phishing otp hacked cyber scammed scam blackmail",
+    "roads and vehicles": "challan accident driving licence license speeding helmet",
+    "loans and insurance": "loan emi insurance insurer policy foreclosure credit",
+    "land and building": "encroachment mutation builder rera boundary neighbour neighbor",
+    "patents and copyright": "patent patents copyright copyrighted invention plagiarism",
+    "immigration and identity papers": "passport visa aadhaar citizenship voter immigration",
+    "medical": "doctor hospital surgery negligence medical treatment"
+  }
+}

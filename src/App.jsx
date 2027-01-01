@@ -8,7 +8,7 @@ import { TermsView } from './components/TermsView.jsx';
 import { DomainSettingsModal } from './components/DomainSettingsModal.jsx';
 import { LenisProvider, useLenisScroll, useLenisControls } from './components/smooth/LenisProvider.jsx';
 import { CommandPalette } from './components/ui/CommandPalette.jsx';
-import { ragEngine } from './services/ragEngine.js';
+import { listDocuments } from './services/api.js';
 import { animatePageEntrance } from './utils/motion.js';
 import {
   Search,
@@ -70,7 +70,7 @@ const AppShell = () => {
   const mainRef = useRef(null);
 
   const [currentView, setCurrentView] = useState('overview'); // 'overview' | 'assistant' | 'performance' | 'knowledge' | 'privacy' | 'terms'
-  const [docCount, setDocCount] = useState(ragEngine.getAllDocuments().length);
+  const [docCount, setDocCount] = useState(null);
   const [isDomainModalOpen, setIsDomainModalOpen] = useState(false);
   const [selectedScenarioQuery, setSelectedScenarioQuery] = useState('');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -98,9 +98,12 @@ const AppShell = () => {
     localStorage.setItem('legal_rag_custom_domain', newDomain);
   };
 
-  const handleCorpusUpdated = () => {
-    setDocCount(ragEngine.getAllDocuments().length);
-  };
+  useEffect(() => {
+    const request = new AbortController();
+    // Without the server the count is left out; the pages that need it show their own message.
+    listDocuments(request.signal).then((docs) => setDocCount(docs.length), () => {});
+    return () => request.abort();
+  }, []);
 
   const handleSelectQueryFromHero = (queryText) => {
     setSelectedScenarioQuery(queryText);
@@ -154,7 +157,7 @@ const AppShell = () => {
           {currentView === 'overview' && <HeroConsole onSelectQuery={handleSelectQueryFromHero} onNavigateToView={navigateTo} activeDocCount={docCount} />}
           {currentView === 'assistant' && <AssistantView selectedScenarioQuery={selectedScenarioQuery} onClearSelectedQuery={() => setSelectedScenarioQuery('')} />}
           {currentView === 'performance' && <PerformanceSection onAsk={() => navigateTo('assistant')} />}
-          {currentView === 'knowledge' && <KnowledgeBaseView onCorpusUpdated={handleCorpusUpdated} />}
+          {currentView === 'knowledge' && <KnowledgeBaseView onCountChange={setDocCount} />}
           {currentView === 'privacy' && <PrivacyPolicyView />}
           {currentView === 'terms' && <TermsView />}
         </Suspense>
@@ -171,7 +174,7 @@ const AppShell = () => {
         </div>
       </footer>
       <DomainSettingsModal isOpen={isDomainModalOpen} onClose={() => setIsDomainModalOpen(false)} currentDomain={currentDomain} onSaveDomain={handleSaveDomain} />
-      <CommandPalette isOpen={isCommandPaletteOpen} onOpen={() => setIsCommandPaletteOpen(true)} onClose={() => setIsCommandPaletteOpen(false)} onSelectScenario={handleSelectQueryFromHero} onNavigate={navigateTo} />
+      <CommandPalette isOpen={isCommandPaletteOpen} onOpen={() => setIsCommandPaletteOpen(true)} onClose={() => setIsCommandPaletteOpen(false)} onSelectScenario={handleSelectQueryFromHero} onNavigate={navigateTo} docCount={docCount} />
     </div>
   );
 };

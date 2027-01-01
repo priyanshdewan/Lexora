@@ -11,16 +11,16 @@ const CAPTIONS = [
     body: 'Lexora searches its library of Indian acts and shows you the exact section, clause and page it relied on.'
   },
   {
-    title: 'Then what to do, in order.',
-    body: 'Each step says where to go, what it costs and when it is due. Deadlines are always marked in red.'
+    title: 'Then the deadlines it sets.',
+    body: 'Each one is quoted word for word, with its section and page. Deadlines are always marked in red.'
   },
   {
-    title: 'The papers to gather.',
-    body: 'Tick them off as you collect them. You can see why each one matters and who will ask for it.'
+    title: 'What it doesn’t say.',
+    body: 'If a fee or a deadline is not in the sources, Lexora tells you so and never fills the gap with a guess.'
   },
   {
-    title: 'And a notice, ready to edit.',
-    body: 'Add the names, addresses and amount, then print it or save it as a PDF. Have a lawyer check it before you send it.'
+    title: 'And a notice template to edit.',
+    body: 'The wording is fixed and not checked against the law. Add the names, addresses and amount, then print it or save it as a PDF. Have a lawyer check it before you send it.'
   }
 ];
 
@@ -113,29 +113,27 @@ export const CaseFile = ({ children }) => {
           <div {...sheet(1)}>
             <h3>The law</h3>
             <p className="file-sheet-law">
-              Where any cheque drawn by a person is returned unpaid by the bank for insufficiency of funds or exceeding arrangements, such person shall be deemed to have committed an offence…
+              Where any cheque drawn by a person on an account maintained by him with a banker […] is returned by the bank unpaid…
             </p>
             <p style={{ marginTop: 'auto' }}>
-              <b>Negotiable Instruments Act, 1881</b><br /><small>Section 138, page 52</small>
+              <b>Negotiable Instruments Act, 1881</b><br /><small>Section 138, page 28</small>
             </p>
           </div>
 
           <div {...sheet(2)}>
-            <h3>The steps</h3>
-            <div className="file-row"><b>Get the bank’s return memo</b><small>Your bank branch</small></div>
-            <div className="file-row"><b>Send a demand notice</b><small>Registered or Speed Post</small><br /><span className="file-due">Within 30 days of the memo</span></div>
-            <div className="file-row"><b>File a complaint if unpaid</b><small>Magistrate’s court</small><br /><span className="file-due">Within 1 month of the 15-day notice ending</span></div>
+            <h3>The deadlines</h3>
+            <div className="file-row"><b>Demand notice to the drawer</b><small>Section 138(b), page 28</small><br /><span className="file-due">“within thirty days of the receipt of information by him from the bank”</span></div>
+            <div className="file-row"><b>Time the drawer has to pay</b><small>Section 138(c), page 28</small><br /><span className="file-due">“within fifteen days of the receipt of the said notice”</span></div>
           </div>
 
           <div {...sheet(3)}>
-            <h3>The papers</h3>
-            {['Original dishonoured cheque', 'Bank return memo', '15-day demand notice', 'Postal receipts and tracking', 'Invoice or contract'].map((name) => (
-              <div key={name} className="file-row" style={{ display: 'flex' }}><span className="file-tick" />{name}</div>
-            ))}
+            <h3>Not stated in these sources</h3>
+            <div className="file-row"><b>The court fee</b><small>Ask at the court where you file</small></div>
+            <div className="file-row"><b>How to send the notice</b><small>The act asks for it in writing, but names no method</small></div>
           </div>
 
           <div {...sheet(4)}>
-            <h3>Legal notice</h3>
+            <h3>Notice template</h3>
             <div className="file-sheet-law" style={{ fontSize: '1.15em' }}>
               <p>Sir / Madam,</p>
               <p style={{ marginTop: '.8em' }}>Under instructions from and on behalf of my client, I do hereby serve upon you this formal statutory legal notice.</p>

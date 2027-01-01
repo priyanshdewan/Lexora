@@ -1,24 +1,29 @@
 import time
-import uuid
 from contextlib import asynccontextmanager
 from typing import Any, Dict, List, Optional
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from app.config import Settings, settings as default_settings
 from app.db.audit import AuditLogger
 from app.generation.generator import GroundedLegalGenerator
-from app.pipeline import BasicRAGPipeline
+from app.ingestion.user_sources import chunks_from_request, describe_documents
+from app.pipeline import BasicRAGPipeline, SaveError
 from app.schemas.dossier import CustomDocumentRequest, LegalDossierResponse, QueryRequest
-from app.schemas.legal import LegalChunk, LegalChunkMetadata
-from app.security.auth import allowed_tiers_for_role, authenticate_request, require_min_role
+from app.security.auth import (
+    allowed_tiers_for_role, authenticate_request, check_auth_settings, require_min_role,
+)
+from app.workflows.ask import ask
 from app.workflows.legal_graph import LegalWorkflowRunner
 from app.workflows.mcp_tools import LexoraMCPToolset
 
 
 def create_app(custom_settings: Optional[Settings] = None) -> FastAPI:
     cfg = custom_settings or default_settings
+
+    check_auth_settings(cfg)
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
@@ -27,18 +32,15 @@ def create_app(custom_settings: Optional[Settings] = None) -> FastAPI:
             _app.state.generator = GroundedLegalGenerator(cfg)
         if _app.state.audit is None:
             _app.state.audit = AuditLogger(cfg.database_url)
-        if _app.state.pipeline.store.count() == 0:
-            _app.state.pipeline.seed_initial_corpus()
+        _app.state.pipeline.seed_if_needed()
         yield
 
     app = FastAPI(
         title="Lexora Procedural Legal RAG API",
-        version="6.0.0",
+        version="7.0.0",
         description=(
-            "Source-grounded Indian procedural legal intelligence API with "
-            "hybrid BM25 + Qdrant retrieval, RRF, reranking, citation verification, "
-            "conflict detection, abstention, LangGraph workflows, MCP tools, RBAC, "
-            "immutable audit logging, and monitoring."
+            "Answers questions about Indian legal procedure with exact quotes from the indexed law, "
+            "each checked against its source, or says that the library does not cover the question."
         ),
         lifespan=lifespan,
     )
@@ -46,10 +48,10 @@ def create_app(custom_settings: Optional[Settings] = None) -> FastAPI:
     origins = [o.strip() for o in cfg.api_cors_origins.split(",") if o.strip()]
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=origins or ["*"],
-        allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
+        allow_origins=origins,
+        allow_credentials=False,
+        allow_methods=["GET", "POST"],
+        allow_headers=["Content-Type", "X-API-Key"],
     )
 
     app.state.pipeline = None
@@ -93,13 +95,14 @@ def create_app(custom_settings: Optional[Settings] = None) -> FastAPI:
         pipeline = get_pipeline()
         return {
             "status": "ok",
-            "version": "6.0.0",
+            "version": "7.0.0",
             "collection": cfg.qdrant_collection,
             "indexed_chunks": pipeline.store.count(),
             "bm25_chunks": pipeline.bm25.count(),
             "embedding_provider": cfg.embedding_provider,
             "reranker_provider": cfg.reranker_provider,
             "llm_provider": cfg.llm_provider,
+            "scores_measured_for_this_setup": get_generator().gate.calibrated,
             "auth_required": cfg.require_auth,
         }
 
@@ -115,146 +118,71 @@ def create_app(custom_settings: Optional[Settings] = None) -> FastAPI:
             "avg_latency_ms": round(avg_ms, 2),
         }
 
+    def record_query(principal, action: str, endpoint: str, dossier: LegalDossierResponse) -> None:
+        # The question itself is not written to the log: it can hold private facts about a case.
+        app.state.metrics["queries_total"] += 1
+        if dossier.isInsufficient:
+            app.state.metrics["abstentions_total"] += 1
+        used = ", ".join(f"{s.documentId}@{s.version} {s.sectionNumber}" for s in dossier.sources)
+        get_audit().log(
+            actor=principal.actor, role=principal.role, action=action, endpoint=endpoint,
+            status="abstained" if dossier.isInsufficient else "ok",
+            detail=used or (dossier.verification.abstentionReason or ""),
+        )
+
     @app.get("/api/documents")
     def list_documents(request: Request) -> List[Dict[str, Any]]:
         principal = authenticate_request(request, cfg)
-        allowed = allowed_tiers_for_role(principal.role)
-        pipeline = get_pipeline()
-        chunks = pipeline.store.list_all_chunks()
-        grouped: Dict[str, Dict[str, Any]] = {}
-        for chunk in chunks:
-            m = chunk.metadata
-            if m.tier not in allowed:
-                continue
-            if m.document_id not in grouped:
-                grouped[m.document_id] = {
-                    "id": m.document_id,
-                    "title": m.document_title,
-                    "category": m.category,
-                    "tier": m.tier,
-                    "authority": m.authority,
-                    "jurisdiction": m.jurisdiction,
-                    "publicationDate": m.publication_date,
-                    "effectiveDate": m.effective_date,
-                    "sections": [],
-                }
-            grouped[m.document_id]["sections"].append(
-                {
-                    "sectionNumber": m.section_number,
-                    "clause": m.clause,
-                    "pageNumber": m.page_number,
-                    "title": m.section_title,
-                    "content": chunk.text,
-                    "fees": m.fees,
-                    "deadlines": m.deadlines,
-                    "portal": m.portal,
-                }
-            )
-        return list(grouped.values())
+        return describe_documents(get_pipeline().store.list_all_chunks(), allowed_tiers_for_role(principal.role))
 
-    @app.post("/api/documents")
+    @app.post("/api/documents", status_code=201)
     def add_document(req: CustomDocumentRequest, request: Request) -> Dict[str, Any]:
         principal = authenticate_request(request, cfg)
         require_min_role(principal, "analyst")
-        pipeline = get_pipeline()
-        doc_id = req.id or f"doc-custom-{uuid.uuid4().hex[:8]}"
-        new_chunks: List[LegalChunk] = []
-        for idx, sec in enumerate(req.sections):
-            meta = LegalChunkMetadata(
-                document_id=doc_id,
-                document_title=req.title,
-                category=req.category,
-                tier=req.tier,
-                authority=req.authority,
-                jurisdiction=req.jurisdiction,
-                publication_date=req.publicationDate,
-                effective_date=req.effectiveDate,
-                section_number=sec.sectionNumber,
-                clause=sec.clause,
-                page_number=sec.pageNumber,
-                section_title=sec.title or sec.sectionNumber,
-                chunk_index=idx,
-                fees=sec.fees,
-                deadlines=sec.deadlines,
-                portal=sec.portal,
-            )
-            chunk_id = str(uuid.uuid5(uuid.NAMESPACE_DNS, f"{doc_id}:{sec.sectionNumber}:{idx}"))
-            text = (
-                f"{req.title} | {sec.sectionNumber} ({sec.clause or 'General'}): "
-                f"{sec.title or sec.sectionNumber}\n{sec.content}"
-            )
-            new_chunks.append(LegalChunk(id=chunk_id, text=text, metadata=meta))
-
-        indexed = pipeline.store.upsert_chunks(new_chunks)
-        pipeline.bm25.add_chunks(new_chunks)
+        try:
+            chunks = chunks_from_request(req)
+        except ValueError as err:
+            raise HTTPException(status_code=422, detail=str(err)) from err
+        doc_id = chunks[0].metadata.document_id
+        saved = get_pipeline().save_version(chunks)  # raises unless storage gives every passage back
         app.state.metrics["documents_added_total"] += 1
         get_audit().log(
-            actor=principal.actor,
-            role=principal.role,
-            action="document.add",
-            endpoint="/api/documents",
-            status="ok",
-            detail=f"doc_id={doc_id}, chunks={indexed}",
+            actor=principal.actor, role=principal.role, action="document.add", endpoint="/api/documents",
+            status="ok", detail=f"doc_id={doc_id}, version={chunks[0].metadata.version}, chunks={saved}",
         )
-        return {"document_id": doc_id, "indexed_chunks": indexed}
+        stored = describe_documents(get_pipeline().store.list_all_chunks(), range(1, 9))
+        document = next((d for d in stored if d["id"] == doc_id and d["version"] == chunks[0].metadata.version), None)
+        if document is None or saved != len(req.sections):
+            raise HTTPException(status_code=500, detail="The source could not be confirmed in the library.")
+        return {"document_id": doc_id, "confirmed_sections": saved, "document": document}
+
+    @app.exception_handler(SaveError)
+    def not_saved(_request: Request, err: SaveError) -> JSONResponse:
+        return JSONResponse(status_code=500, content={"detail": str(err)})
 
     @app.post("/api/query", response_model=LegalDossierResponse)
     def query_legal(req: QueryRequest, request: Request) -> LegalDossierResponse:
         principal = authenticate_request(request, cfg)
-        pipeline = get_pipeline()
-        generator = get_generator()
-        retrieved = pipeline.retrieve_hybrid(
-            query=req.query,
-            top_k=req.top_k,
-            metadata_filter=req.metadata_filter,
-            use_reranker=req.use_reranker,
-        )
-        dossier = generator.generate(query=req.query, retrieved=retrieved)
-        app.state.metrics["queries_total"] += 1
-        if dossier.isInsufficient:
-            app.state.metrics["abstentions_total"] += 1
-        get_audit().log(
-            actor=principal.actor,
-            role=principal.role,
-            action="legal.query",
-            endpoint="/api/query",
-            status="abstained" if dossier.isInsufficient else "ok",
-            detail=req.query[:200],
-        )
+        dossier = ask(get_pipeline(), get_generator(), req, allowed_tiers_for_role(principal.role))
+        record_query(principal, "legal.query", "/api/query", dossier)
         return dossier
 
     @app.post("/api/workflow/query")
     def workflow_query(req: QueryRequest, request: Request) -> Dict[str, Any]:
         principal = authenticate_request(request, cfg)
         runner = LegalWorkflowRunner(get_pipeline(), get_generator())
-        state = runner.run(
-            query=req.query,
-            top_k=req.top_k,
-            metadata_filter=req.metadata_filter,
-        )
-        dossier = state["dossier"]
-        app.state.metrics["queries_total"] += 1
-        if dossier.isInsufficient:
-            app.state.metrics["abstentions_total"] += 1
-        get_audit().log(
-            actor=principal.actor,
-            role=principal.role,
-            action="workflow.query",
-            endpoint="/api/workflow/query",
-            status="abstained" if dossier.isInsufficient else "ok",
-            detail=f"hops={state.get('hops_completed', 1)} | {req.query[:160]}",
-        )
+        state = runner.run(req, allowed_tiers_for_role(principal.role))
+        record_query(principal, "workflow.query", "/api/workflow/query", state["dossier"])
         return {
-            "subQueries": state.get("sub_queries", []),
-            "hopsCompleted": state.get("hops_completed", 1),
-            "trace": state.get("trace", []),
-            "dossier": dossier.model_dump(),
+            "subQueries": state["sub_queries"],
+            "trace": state["trace"],
+            "dossier": state["dossier"].model_dump(mode="json"),
         }
 
     @app.get("/api/mcp/tools")
     def list_mcp_tools(request: Request) -> Dict[str, Any]:
-        authenticate_request(request, cfg)
-        toolset = LexoraMCPToolset(get_pipeline(), get_generator())
+        principal = authenticate_request(request, cfg)
+        toolset = LexoraMCPToolset(get_pipeline(), get_generator(), allowed_tiers_for_role(principal.role))
         return {"tools": toolset.list_tools()}
 
     @app.get("/api/audit-logs")

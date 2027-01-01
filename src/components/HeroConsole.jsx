@@ -3,11 +3,13 @@ import { AskBox } from './AskBox.jsx';
 import { CaseFile } from './CaseFile.jsx';
 import { useLenisControls, useLenisScroll } from './smooth/LenisProvider.jsx';
 import { observeScrollReveal } from '../utils/motion.js';
-import { INITIAL_CORPUS } from '../data/initialCorpus.js';
 import { SITUATIONS } from '../data/situations.js';
 
-const RTI_ACT = INITIAL_CORPUS.find((doc) => doc.id === 'doc-rti-act-2005');
-const RTI_SECTION = RTI_ACT.sections[0];
+// Word for word from the official text on India Code (backend/app/ingestion/official_corpus.json).
+const EXCERPT = {
+  text: 'An applicant making request for information shall not be required to give any reason for requesting the information or any other personal details except those that may be necessary for contacting him.',
+  source: 'Right to Information Act, 2005, Section 6(2)'
+};
 
 const ReadAlong = ({ text }) => {
   const ref = useRef(null);
@@ -33,7 +35,7 @@ const ReadAlong = ({ text }) => {
   );
 };
 
-export const HeroConsole = ({ onSelectQuery, onNavigateToView, activeDocCount = 6 }) => {
+export const HeroConsole = ({ onSelectQuery, onNavigateToView, activeDocCount }) => {
   const listRef = useRef(null);
   const [question, setQuestion] = useState('');
   const [error, setError] = useState('');
@@ -59,7 +61,7 @@ export const HeroConsole = ({ onSelectQuery, onNavigateToView, activeDocCount = 
         <h1 className="file-title"><span><span>Red tape,</span></span><span><span>untied.</span></span></h1>
         <div className="file-hero-body">
           <p className="lexora-lede mt-7 mb-9">
-            Tell Lexora what happened. It finds the Indian law that applies, then lays out the steps, the deadlines and the papers you need.
+            Tell Lexora what happened. It finds the Indian law that applies and shows you its exact words on deadlines, filing and what can follow.
           </p>
           <div className="max-w-xl">
             <AskBox value={question} error={error} onSubmit={ask} onChange={(text) => { setQuestion(text); setError(''); }} />
@@ -81,10 +83,10 @@ export const HeroConsole = ({ onSelectQuery, onNavigateToView, activeDocCount = 
 
       <section className="lexora-wrap" style={{ paddingBottom: 'var(--space-section)' }} aria-labelledby="sources-title">
         <h2 id="sources-title" className="text-lg font-medium mb-8">You can always read the law yourself</h2>
-        <ReadAlong text={RTI_SECTION.content} />
+        <ReadAlong text={EXCERPT.text} />
         <div className="mt-10 flex flex-wrap items-center gap-x-10 gap-y-3">
-          <p className="text-[var(--text-muted)]">{RTI_ACT.title}, {RTI_SECTION.sectionNumber}</p>
-          <button type="button" className="lexora-link" onClick={() => onNavigateToView('knowledge')}>Browse all {activeDocCount} sources</button>
+          <p className="text-[var(--text-muted)]">{EXCERPT.source}</p>
+          <button type="button" className="lexora-link" onClick={() => onNavigateToView('knowledge')}>{activeDocCount ? `Browse all ${activeDocCount} sources` : 'Browse the sources'}</button>
         </div>
       </section>
     </>

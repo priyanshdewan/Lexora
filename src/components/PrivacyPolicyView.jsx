@@ -8,7 +8,7 @@ export const PrivacyPolicyView = () => {
         <h1 className="lexora-display">Privacy & Data Governance Policy</h1>
 
         <p className="text-xs sm:text-sm text-[var(--text-muted)]">
-          Effective Date: September 15, 2026. Ephemeral session governance, strict confidentiality, and zero data retention standards.
+          Effective Date: September 15, 2026. What is sent to the server, what is kept, and who can see it.
         </p>
       </header>
 
@@ -26,12 +26,13 @@ export const PrivacyPolicyView = () => {
           2. Client Case Information and Query Processing
         </h2>
         <p className="leading-relaxed text-[var(--text-secondary)]">
-          The application is engineered with a local-first privacy boundary:
+          Your question is answered on the Lexora server, not in your browser:
         </p>
         <ul className="list-disc list-inside text-sm space-y-1.5 pl-2 text-[var(--text-secondary)]">
-          <li>Queries submitted through the built-in deterministic engine are processed in client memory and local browser storage.</li>
-          <li>No queries, document contents, or identifying case details are logged to third-party tracking or advertising networks.</li>
-          <li>If you explicitly configure an external API credential, queries and retrieved document chunks are routed strictly through encrypted HTTPS endpoints according to the respective provider API privacy terms.</li>
+          <li>Your question, and any date or state you add, are sent to the Lexora server that runs this website.</li>
+          <li>The server log records when a question was asked and which sections were used. It does not record the question itself.</li>
+          <li>If the person who runs this website has turned on an outside search or language model service, your question and the sections found are also sent to that service.</li>
+          <li>Questions are not shared with advertising or tracking networks.</li>
         </ul>
       </section>
 
@@ -54,7 +55,7 @@ export const PrivacyPolicyView = () => {
           4. Document Uploads and Storage Retention
         </h2>
         <p className="leading-relaxed text-[var(--text-secondary)]">
-          Statutory acts, circulars, or forms added to the Knowledge Base are stored locally within your browser sandbox (Web Storage API). You retain complete control to inspect, export, or purge custom uploaded documents at any time via the Corpus view.
+          Sources you add under Legal sources are saved in the library on the Lexora server, where everyone who uses this website can read them. Do not add private papers. Only the person who runs the server can remove a source.
         </p>
       </section>
 

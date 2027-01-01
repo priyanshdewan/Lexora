@@ -1,0 +1,1 @@
+"""Lexora Legal RAG Backend."""

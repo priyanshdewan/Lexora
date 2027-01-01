@@ -148,6 +148,27 @@ export class LegalRAGEngine {
     return conflicts;
   }
   async processQuery(userQuery, apiKey = null) {
+    // Optional FastAPI RAG backend integration (Phase 3+) via VITE_API_URL
+    const backendUrl =
+      typeof import.meta !== 'undefined' && import.meta.env
+        ? import.meta.env.VITE_API_URL
+        : '';
+
+    if (backendUrl && !apiKey) {
+      try {
+        const res = await fetch(`${backendUrl.replace(/\/$/, '')}/api/query`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query: userQuery, top_k: 4, use_reranker: true })
+        });
+        if (res.ok) {
+          return await res.json();
+        }
+      } catch (err) {
+        console.warn('FastAPI backend unavailable, falling back to local engine:', err);
+      }
+    }
+
     const retrieved = this.retrieve(userQuery, 4);
     const conflicts = this.detectConflicts(retrieved);
 

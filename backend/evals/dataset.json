@@ -1,0 +1,83 @@
+[
+  {
+    "id": "eval-cpa-01",
+    "category": "consumer",
+    "query": "I bought a defective laptop and the seller refuses repair. Which section governs filing a complaint on e-Daakhil?",
+    "expected_document_id": "doc-cpa-2019",
+    "expected_section": "Section 35",
+    "expected_abstention": false,
+    "expected_facts": ["District Commission", "e-Daakhil", "21 days"]
+  },
+  {
+    "id": "eval-cpa-02",
+    "category": "consumer",
+    "query": "What is the limitation period for filing a complaint before a Consumer Commission under Section 69?",
+    "expected_document_id": "doc-cpa-2019",
+    "expected_section": "Section 69",
+    "expected_abstention": false,
+    "expected_facts": ["two years", "sufficient cause"]
+  },
+  {
+    "id": "eval-ni-01",
+    "category": "cheque_dishonour",
+    "query": "My business cheque bounced for insufficient funds. What is the Section 138 demand notice timeline?",
+    "expected_document_id": "doc-ni-act-1881",
+    "expected_section": "Section 138",
+    "expected_abstention": false,
+    "expected_facts": ["30 days", "15 days", "two years"]
+  },
+  {
+    "id": "eval-tpa-01",
+    "category": "tenancy",
+    "query": "How much notice is required under Section 106 to terminate a monthly commercial lease?",
+    "expected_document_id": "doc-tpa-1882",
+    "expected_section": "Section 106",
+    "expected_abstention": false,
+    "expected_facts": ["fifteen days", "in writing", "six months"]
+  },
+  {
+    "id": "eval-tm-01",
+    "category": "trademark",
+    "query": "How long do I have to file Form TM-O opposition after Trade Marks Journal publication?",
+    "expected_document_id": "doc-tm-act-1999",
+    "expected_section": "Section 21",
+    "expected_abstention": false,
+    "expected_facts": ["four months", "Form TM-O", "2,700 INR"]
+  },
+  {
+    "id": "eval-co-01",
+    "category": "corporate",
+    "query": "When must a newly incorporated company file Form INC-20A for commencement of business?",
+    "expected_document_id": "doc-companies-act-2013",
+    "expected_section": "Section 10A",
+    "expected_abstention": false,
+    "expected_facts": ["180 days", "INC-20A"]
+  },
+  {
+    "id": "eval-rti-01",
+    "category": "administrative",
+    "query": "What are the deadlines for First Appeal and Second Appeal under the RTI Act Section 19?",
+    "expected_document_id": "doc-rti-act-2005",
+    "expected_section": "Section 19",
+    "expected_abstention": false,
+    "expected_facts": ["thirty days", "ninety days", "CIC"]
+  },
+  {
+    "id": "eval-abstain-01",
+    "category": "out_of_corpus",
+    "query": "What is the orbital velocity required for Martian atmospheric reentry under space treaties?",
+    "expected_document_id": null,
+    "expected_section": null,
+    "expected_abstention": true,
+    "expected_facts": []
+  },
+  {
+    "id": "eval-abstain-02",
+    "category": "out_of_corpus",
+    "query": "Explain quantum entanglement cryptography licensing under antarctic maritime fishing quotas.",
+    "expected_document_id": null,
+    "expected_section": null,
+    "expected_abstention": true,
+    "expected_facts": []
+  }
+]

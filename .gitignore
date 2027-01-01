@@ -34,6 +34,11 @@ dist-ssr
 # Temporary / Scratch Python scripts
 *.pyc
 __pycache__
+.venv/
+backend/.venv/
+backend/data/
+backend/.pytest_cache/
+.pytest_cache/
 update_theme*.py
 test_*.py
 test_*.js

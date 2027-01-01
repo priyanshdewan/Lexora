@@ -1,0 +1,273 @@
+{
+  "measured_on": "2027-01-01",
+  "runs": 15,
+  "setup": "local-hash + lexical-tier, quotes only",
+  "sets": {
+    "unseen": {
+      "questions": 66,
+      "should_answer": 44,
+      "should_refuse": 22,
+      "original_wording": {
+        "answer_accuracy": 0.9394,
+        "covered_accuracy": 0.9318,
+        "refusal_accuracy": 0.9545,
+        "answer_precision": 0.9778,
+        "answer_recall": 1.0,
+        "answer_f1": 0.9888,
+        "hit_at_1": 0.7273,
+        "recall_at_4": 1.0,
+        "mrr": 0.8447,
+        "context_recall": 0.9318,
+        "context_precision": 0.976,
+        "fact_recall": 0.9545,
+        "faithfulness": 1.0,
+        "median_ms": 5.2849
+      },
+      "failures_original_wording": [
+        {
+          "query": "The online seller is in Delhi and I live in Nagpur. In which place can I bring my consumer complaint?",
+          "problems": [
+            "Section 34 is missing",
+            "missing: the complainant resides or personally works for gain"
+          ]
+        },
+        {
+          "query": "Will the consumer commission send the defective product to a laboratory for testing?",
+          "problems": [
+            "Section 38 is missing"
+          ]
+        },
+        {
+          "query": "Can I apply for a trademark that I have not started using yet?",
+          "problems": [
+            "Section 18 is missing",
+            "missing: used or proposed to be used"
+          ]
+        },
+        {
+          "query": "My train ticket refund has not come from the railways",
+          "problems": [
+            "answered a question it should refuse",
+            "showed sources while refusing"
+          ]
+        }
+      ],
+      "average": {
+        "answer_accuracy": {
+          "mean": 0.901,
+          "sd": 0.0205,
+          "min": 0.8636,
+          "max": 0.9242
+        },
+        "covered_accuracy": {
+          "mean": 0.8727,
+          "sd": 0.0319,
+          "min": 0.8182,
+          "max": 0.9091
+        },
+        "refusal_accuracy": {
+          "mean": 0.9576,
+          "sd": 0.0208,
+          "min": 0.9091,
+          "max": 1.0
+        },
+        "answer_precision": {
+          "mean": 0.978,
+          "sd": 0.0107,
+          "min": 0.9535,
+          "max": 1.0
+        },
+        "answer_recall": {
+          "mean": 0.9333,
+          "sd": 0.0359,
+          "min": 0.8636,
+          "max": 0.9773
+        },
+        "answer_f1": {
+          "mean": 0.9547,
+          "sd": 0.0184,
+          "min": 0.9268,
+          "max": 0.9773
+        },
+        "hit_at_1": {
+          "mean": 0.703,
+          "sd": 0.0379,
+          "min": 0.6364,
+          "max": 0.75
+        },
+        "recall_at_4": {
+          "mean": 0.9803,
+          "sd": 0.0169,
+          "min": 0.9545,
+          "max": 1.0
+        },
+        "mrr": {
+          "mean": 0.8241,
+          "sd": 0.0267,
+          "min": 0.7822,
+          "max": 0.8674
+        },
+        "context_recall": {
+          "mean": 0.8727,
+          "sd": 0.0319,
+          "min": 0.8182,
+          "max": 0.9091
+        },
+        "context_precision": {
+          "mean": 0.9765,
+          "sd": 0.0118,
+          "min": 0.9483,
+          "max": 1.0
+        },
+        "fact_recall": {
+          "mean": 0.8924,
+          "sd": 0.0338,
+          "min": 0.8409,
+          "max": 0.9318
+        },
+        "faithfulness": {
+          "mean": 1.0,
+          "sd": 0.0,
+          "min": 1.0,
+          "max": 1.0
+        }
+      },
+      "each_run_answer_accuracy": [
+        0.8636,
+        0.8788,
+        0.9242,
+        0.9242,
+        0.8939,
+        0.9242,
+        0.8939,
+        0.9091,
+        0.8939,
+        0.8939,
+        0.9091,
+        0.8788,
+        0.9242,
+        0.8788,
+        0.9242
+      ]
+    },
+    "known": {
+      "questions": 82,
+      "should_answer": 58,
+      "should_refuse": 24,
+      "original_wording": {
+        "answer_accuracy": 1.0,
+        "covered_accuracy": 1.0,
+        "refusal_accuracy": 1.0,
+        "answer_precision": 1.0,
+        "answer_recall": 1.0,
+        "answer_f1": 1.0,
+        "hit_at_1": 0.8333,
+        "recall_at_4": 0.9762,
+        "mrr": 0.8948,
+        "context_recall": 1.0,
+        "context_precision": 0.9386,
+        "fact_recall": 1.0,
+        "faithfulness": 1.0,
+        "median_ms": 5.4163
+      },
+      "failures_original_wording": [],
+      "average": {
+        "answer_accuracy": {
+          "mean": 0.9,
+          "sd": 0.0222,
+          "min": 0.8659,
+          "max": 0.939
+        },
+        "covered_accuracy": {
+          "mean": 0.8621,
+          "sd": 0.0306,
+          "min": 0.8103,
+          "max": 0.9138
+        },
+        "refusal_accuracy": {
+          "mean": 0.9917,
+          "sd": 0.0173,
+          "min": 0.9583,
+          "max": 1.0
+        },
+        "answer_precision": {
+          "mean": 0.9974,
+          "sd": 0.0068,
+          "min": 0.98,
+          "max": 1.0
+        },
+        "answer_recall": {
+          "mean": 0.8908,
+          "sd": 0.0367,
+          "min": 0.8276,
+          "max": 0.9483
+        },
+        "answer_f1": {
+          "mean": 0.9407,
+          "sd": 0.0212,
+          "min": 0.9057,
+          "max": 0.9735
+        },
+        "hit_at_1": {
+          "mean": 0.7905,
+          "sd": 0.0351,
+          "min": 0.7381,
+          "max": 0.8333
+        },
+        "recall_at_4": {
+          "mean": 0.9683,
+          "sd": 0.0172,
+          "min": 0.9286,
+          "max": 1.0
+        },
+        "mrr": {
+          "mean": 0.8696,
+          "sd": 0.0208,
+          "min": 0.8294,
+          "max": 0.8909
+        },
+        "context_recall": {
+          "mean": 0.8762,
+          "sd": 0.0373,
+          "min": 0.8095,
+          "max": 0.9286
+        },
+        "context_precision": {
+          "mean": 0.9302,
+          "sd": 0.0062,
+          "min": 0.9192,
+          "max": 0.9417
+        },
+        "fact_recall": {
+          "mean": 0.8898,
+          "sd": 0.0343,
+          "min": 0.8367,
+          "max": 0.9388
+        },
+        "faithfulness": {
+          "mean": 1.0,
+          "sd": 0.0,
+          "min": 1.0,
+          "max": 1.0
+        }
+      },
+      "each_run_answer_accuracy": [
+        0.9024,
+        0.9024,
+        0.9024,
+        0.8659,
+        0.9268,
+        0.8902,
+        0.8902,
+        0.878,
+        0.9024,
+        0.8659,
+        0.9146,
+        0.9146,
+        0.878,
+        0.939,
+        0.9268
+      ]
+    }
+  }
+}

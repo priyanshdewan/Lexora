@@ -1,0 +1,574 @@
+[
+  {
+    "id": "unseen-01",
+    "category": "covered",
+    "query": "Up to what value can the district consumer commission take my case?",
+    "expected_document_id": "doc-cpa-2019",
+    "expected_section": "Section 34",
+    "must_quote": [
+      "does not exceed one crore rupees"
+    ]
+  },
+  {
+    "id": "unseen-02",
+    "category": "covered",
+    "query": "The online seller is in Delhi and I live in Nagpur. In which place can I bring my consumer complaint?",
+    "expected_document_id": "doc-cpa-2019",
+    "expected_section": "Section 34",
+    "must_quote": [
+      "the complainant resides or personally works for gain"
+    ]
+  },
+  {
+    "id": "unseen-03",
+    "category": "covered",
+    "query": "Can several buyers cheated by the same shop file one consumer complaint together?",
+    "expected_document_id": "doc-cpa-2019",
+    "expected_section": "Section 35",
+    "must_quote": [
+      "numerous consumers having the same interest"
+    ]
+  },
+  {
+    "id": "unseen-04",
+    "category": "covered",
+    "query": "Is it possible to file a consumer complaint online?",
+    "expected_document_id": "doc-cpa-2019",
+    "expected_section": "Section 35",
+    "must_quote": [
+      "may be filed electronically"
+    ]
+  },
+  {
+    "id": "unseen-05",
+    "category": "covered",
+    "query": "Can the consumer commission throw out my complaint without listening to me?",
+    "expected_document_id": "doc-cpa-2019",
+    "expected_section": "Section 36",
+    "must_quote": [
+      "unless an opportunity of being heard has been given to the complainant"
+    ]
+  },
+  {
+    "id": "unseen-06",
+    "category": "covered",
+    "query": "What if the consumer commission does not decide in time whether to admit my complaint?",
+    "expected_document_id": "doc-cpa-2019",
+    "expected_section": "Section 36",
+    "must_quote": [
+      "deemed to have been admitted"
+    ]
+  },
+  {
+    "id": "unseen-07",
+    "category": "covered",
+    "query": "How long does the seller get to reply once the consumer commission sends him my complaint?",
+    "expected_document_id": "doc-cpa-2019",
+    "expected_section": "Section 38",
+    "must_quote": [
+      "within a period of thirty days"
+    ]
+  },
+  {
+    "id": "unseen-08",
+    "category": "covered",
+    "query": "Will the consumer commission send the defective product to a laboratory for testing?",
+    "expected_document_id": "doc-cpa-2019",
+    "expected_section": "Section 38",
+    "must_quote": [
+      "appropriate laboratory"
+    ]
+  },
+  {
+    "id": "unseen-09",
+    "category": "covered",
+    "query": "Can the consumer commission make the company replace a defective washing machine with a new one?",
+    "expected_document_id": "doc-cpa-2019",
+    "expected_section": "Section 39",
+    "must_quote": [
+      "to replace the goods with new goods of similar description"
+    ]
+  },
+  {
+    "id": "unseen-10",
+    "category": "covered",
+    "query": "Can I get compensation from the seller for an injury caused by a defective product?",
+    "expected_document_id": "doc-cpa-2019",
+    "expected_section": "Section 39",
+    "must_quote": [
+      "compensation to the consumer for any loss or injury"
+    ]
+  },
+  {
+    "id": "unseen-11",
+    "category": "covered",
+    "query": "How many days do I have to appeal a district consumer commission order?",
+    "expected_document_id": "doc-cpa-2019",
+    "expected_section": "Section 41",
+    "must_quote": [
+      "forty-five days from the date of the order"
+    ]
+  },
+  {
+    "id": "unseen-12",
+    "category": "covered",
+    "query": "Do I have to deposit money before appealing against a consumer commission order?",
+    "expected_document_id": "doc-cpa-2019",
+    "expected_section": "Section 41",
+    "must_quote": [
+      "fifty per cent"
+    ]
+  },
+  {
+    "id": "unseen-13",
+    "category": "covered",
+    "query": "The defective television was bought three years ago. Is it too late for a consumer complaint?",
+    "expected_document_id": "doc-cpa-2019",
+    "expected_section": "Section 69",
+    "must_quote": [
+      "within two years from the date on which the cause of action has arisen"
+    ]
+  },
+  {
+    "id": "unseen-14",
+    "category": "covered",
+    "query": "How much notice is needed to end a lease of farm land?",
+    "expected_document_id": "doc-tpa-1882",
+    "expected_section": "Section 106",
+    "must_quote": [
+      "six months’ notice"
+    ]
+  },
+  {
+    "id": "unseen-15",
+    "category": "covered",
+    "query": "Can the landlord simply stick the notice on the door of the rented house?",
+    "expected_document_id": "doc-tpa-1882",
+    "expected_section": "Section 106",
+    "must_quote": [
+      "affixed to a conspicuous part of the property"
+    ]
+  },
+  {
+    "id": "unseen-16",
+    "category": "covered",
+    "query": "From which day is the landlord's notice period counted?",
+    "expected_document_id": "doc-tpa-1882",
+    "expected_section": "Section 106",
+    "must_quote": [
+      "commence from the date of receipt of notice"
+    ]
+  },
+  {
+    "id": "unseen-17",
+    "category": "covered",
+    "query": "Must the tenant give the property back to the landlord once the lease is over?",
+    "expected_document_id": "doc-tpa-1882",
+    "expected_section": "Section 108",
+    "must_quote": [
+      "bound to put the lessor into possession"
+    ]
+  },
+  {
+    "id": "unseen-18",
+    "category": "covered",
+    "query": "Who is responsible for paying rent on time under a lease?",
+    "expected_document_id": "doc-tpa-1882",
+    "expected_section": "Section 108",
+    "must_quote": [
+      "bound to pay or tender"
+    ]
+  },
+  {
+    "id": "unseen-19",
+    "category": "covered",
+    "query": "Does a lease end if the tenant and landlord both agree to end it?",
+    "expected_document_id": "doc-tpa-1882",
+    "expected_section": "Section 111",
+    "must_quote": [
+      "by mutual agreement between them"
+    ]
+  },
+  {
+    "id": "unseen-20",
+    "category": "covered",
+    "query": "Can a landlord end the lease because the tenant broke a condition in it?",
+    "expected_document_id": "doc-tpa-1882",
+    "expected_section": "Section 111",
+    "must_quote": [
+      "breaks an express condition"
+    ]
+  },
+  {
+    "id": "unseen-21",
+    "category": "covered",
+    "query": "Where should a trademark application be filed if my business is in Chennai?",
+    "expected_document_id": "doc-tm-act-1999",
+    "expected_section": "Section 18",
+    "must_quote": [
+      "within whose territorial limits the principal place of business"
+    ]
+  },
+  {
+    "id": "unseen-22",
+    "category": "covered",
+    "query": "Can the registrar refuse my trademark application, and must reasons be given?",
+    "expected_document_id": "doc-tm-act-1999",
+    "expected_section": "Section 18",
+    "must_quote": [
+      "shall record in writing the grounds"
+    ]
+  },
+  {
+    "id": "unseen-23",
+    "category": "covered",
+    "query": "Can I apply for a trademark that I have not started using yet?",
+    "expected_document_id": "doc-tm-act-1999",
+    "expected_section": "Section 18",
+    "must_quote": [
+      "used or proposed to be used"
+    ]
+  },
+  {
+    "id": "unseen-24",
+    "category": "covered",
+    "query": "Someone has applied for a trademark like mine. By when must I object?",
+    "expected_document_id": "doc-tm-act-1999",
+    "expected_section": "Section 21",
+    "must_quote": [
+      "within four months"
+    ]
+  },
+  {
+    "id": "unseen-25",
+    "category": "covered",
+    "query": "How long do I have to send a counterstatement to a trademark opposition?",
+    "expected_document_id": "doc-tm-act-1999",
+    "expected_section": "Section 21",
+    "must_quote": [
+      "within two months"
+    ]
+  },
+  {
+    "id": "unseen-26",
+    "category": "covered",
+    "query": "A shop is using my registered trademark as its business name. Is that infringement?",
+    "expected_document_id": "doc-tm-act-1999",
+    "expected_section": "Section 29",
+    "must_quote": [
+      "as his trade name or part of his trade name"
+    ]
+  },
+  {
+    "id": "unseen-27",
+    "category": "covered",
+    "query": "Is it infringement to import goods carrying my registered trademark?",
+    "expected_document_id": "doc-tm-act-1999",
+    "expected_section": "Section 29",
+    "must_quote": [
+      "imports or exports goods under the mark"
+    ]
+  },
+  {
+    "id": "unseen-28",
+    "category": "covered",
+    "query": "What details of the first directors are needed to form a company?",
+    "expected_document_id": "doc-companies-act-2013",
+    "expected_section": "Section 7",
+    "must_quote": [
+      "Director Identification Number"
+    ]
+  },
+  {
+    "id": "unseen-29",
+    "category": "covered",
+    "query": "Who gives the certificate of incorporation for a new company?",
+    "expected_document_id": "doc-companies-act-2013",
+    "expected_section": "Section 7",
+    "must_quote": [
+      "issue a certificate of incorporation"
+    ]
+  },
+  {
+    "id": "unseen-30",
+    "category": "covered",
+    "query": "Who must sign the memorandum of a new company?",
+    "expected_document_id": "doc-companies-act-2013",
+    "expected_section": "Section 7",
+    "must_quote": [
+      "duly signed by all the subscribers"
+    ]
+  },
+  {
+    "id": "unseen-31",
+    "category": "covered",
+    "query": "What is the penalty if a new company starts business without filing the declaration?",
+    "expected_document_id": "doc-companies-act-2013",
+    "expected_section": "Section 10A",
+    "must_quote": [
+      "penalty of fifty thousand rupees"
+    ]
+  },
+  {
+    "id": "unseen-32",
+    "category": "covered",
+    "query": "Can the registrar strike off a company that never started business?",
+    "expected_document_id": "doc-companies-act-2013",
+    "expected_section": "Section 10A",
+    "must_quote": [
+      "removal of the name of the company"
+    ]
+  },
+  {
+    "id": "unseen-33",
+    "category": "covered",
+    "query": "Can I go to jail if my cheque bounces?",
+    "expected_document_id": "doc-ni-act-1881",
+    "expected_section": "Section 138",
+    "must_quote": [
+      "imprisonment for a term which may be extended to two years"
+    ]
+  },
+  {
+    "id": "unseen-34",
+    "category": "covered",
+    "query": "Within how many months must a cheque be presented to the bank?",
+    "expected_document_id": "doc-ni-act-1881",
+    "expected_section": "Section 138",
+    "must_quote": [
+      "within a period of six months"
+    ]
+  },
+  {
+    "id": "unseen-35",
+    "category": "covered",
+    "query": "Does the notice for a dishonoured cheque have to be in writing?",
+    "expected_document_id": "doc-ni-act-1881",
+    "expected_section": "Section 138",
+    "must_quote": [
+      "in writing"
+    ]
+  },
+  {
+    "id": "unseen-36",
+    "category": "covered",
+    "query": "Who can file the complaint in a cheque bounce case?",
+    "expected_document_id": "doc-ni-act-1881",
+    "expected_section": "Section 142",
+    "must_quote": [
+      "made by the payee or, as the case may be, the holder in due course"
+    ]
+  },
+  {
+    "id": "unseen-37",
+    "category": "covered",
+    "query": "I missed the one month limit to file my cheque bounce complaint. Can the court still take it?",
+    "expected_document_id": "doc-ni-act-1881",
+    "expected_section": "Section 142",
+    "must_quote": [
+      "sufficient cause for not making a complaint within such period"
+    ]
+  },
+  {
+    "id": "unseen-38",
+    "category": "covered",
+    "query": "In which language can I write an RTI application?",
+    "expected_document_id": "doc-rti-act-2005",
+    "expected_section": "Section 6",
+    "must_quote": [
+      "in English or Hindi or in the official language of the area"
+    ]
+  },
+  {
+    "id": "unseen-39",
+    "category": "covered",
+    "query": "I cannot write. Can the information officer help me make an RTI request?",
+    "expected_document_id": "doc-rti-act-2005",
+    "expected_section": "Section 6",
+    "must_quote": [
+      "render all reasonable assistance"
+    ]
+  },
+  {
+    "id": "unseen-40",
+    "category": "covered",
+    "query": "The information officer has not answered my RTI in thirty days. Does that count as a refusal?",
+    "expected_document_id": "doc-rti-act-2005",
+    "expected_section": "Section 7",
+    "must_quote": [
+      "deemed to have refused the request"
+    ]
+  },
+  {
+    "id": "unseen-41",
+    "category": "covered",
+    "query": "Do people below the poverty line pay a fee for RTI information?",
+    "expected_document_id": "doc-rti-act-2005",
+    "expected_section": "Section 7",
+    "must_quote": [
+      "below poverty line"
+    ]
+  },
+  {
+    "id": "unseen-42",
+    "category": "covered",
+    "query": "What is the time limit for a second appeal under RTI?",
+    "expected_document_id": "doc-rti-act-2005",
+    "expected_section": "Section 19",
+    "must_quote": [
+      "within ninety days"
+    ]
+  },
+  {
+    "id": "unseen-43",
+    "category": "covered",
+    "query": "Who has to prove that refusing my RTI request was right?",
+    "expected_document_id": "doc-rti-act-2005",
+    "expected_section": "Section 19",
+    "must_quote": [
+      "the onus to prove that a denial of a request was justified"
+    ]
+  },
+  {
+    "id": "unseen-44",
+    "category": "covered",
+    "query": "How quickly must a first RTI appeal be decided?",
+    "expected_document_id": "doc-rti-act-2005",
+    "expected_section": "Section 19",
+    "must_quote": [
+      "within thirty days of the receipt of the appeal"
+    ]
+  },
+  {
+    "id": "unseen-45",
+    "category": "not_covered",
+    "query": "How do I get a birth certificate for my daughter?",
+    "expected_abstention": true
+  },
+  {
+    "id": "unseen-46",
+    "category": "not_covered",
+    "query": "My train ticket refund has not come from the railways",
+    "expected_abstention": true
+  },
+  {
+    "id": "unseen-47",
+    "category": "not_covered",
+    "query": "Can I keep a tiger as a pet?",
+    "expected_abstention": true
+  },
+  {
+    "id": "unseen-48",
+    "category": "not_covered",
+    "query": "How do I change my name in the gazette?",
+    "expected_abstention": true
+  },
+  {
+    "id": "unseen-49",
+    "category": "not_covered",
+    "query": "Someone is spreading lies about me on social media",
+    "expected_abstention": true
+  },
+  {
+    "id": "unseen-50",
+    "category": "not_covered",
+    "query": "How do I register a partnership firm?",
+    "expected_abstention": true
+  },
+  {
+    "id": "unseen-51",
+    "category": "not_covered",
+    "query": "What are the rules for starting a restaurant kitchen?",
+    "expected_abstention": true
+  },
+  {
+    "id": "unseen-52",
+    "category": "not_covered",
+    "query": "My electricity bill is far too high",
+    "expected_abstention": true
+  },
+  {
+    "id": "unseen-53",
+    "category": "not_covered",
+    "query": "How do I register a sale deed for a plot?",
+    "expected_abstention": true
+  },
+  {
+    "id": "unseen-54",
+    "category": "not_covered",
+    "query": "Can my college hold back my original certificates?",
+    "expected_abstention": true
+  },
+  {
+    "id": "unseen-55",
+    "category": "not_covered",
+    "query": "What is the minimum age for marriage?",
+    "expected_abstention": true
+  },
+  {
+    "id": "unseen-56",
+    "category": "not_covered",
+    "query": "My passport application is stuck",
+    "expected_abstention": true
+  },
+  {
+    "id": "unseen-57",
+    "category": "not_covered",
+    "query": "How do I file a public interest petition in the High Court?",
+    "expected_abstention": true
+  },
+  {
+    "id": "unseen-58",
+    "category": "not_covered",
+    "query": "What is the punishment for drunk driving?",
+    "expected_abstention": true
+  },
+  {
+    "id": "unseen-59",
+    "category": "not_covered",
+    "query": "My society is not allowing me to park my car",
+    "expected_abstention": true
+  },
+  {
+    "id": "unseen-60",
+    "category": "not_covered",
+    "query": "How do I register a charitable trust?",
+    "expected_abstention": true
+  },
+  {
+    "id": "unseen-61",
+    "category": "not_covered",
+    "query": "The airline lost my luggage on an international flight",
+    "expected_abstention": true
+  },
+  {
+    "id": "unseen-62",
+    "category": "not_covered",
+    "query": "Can I cut down a tree in my garden?",
+    "expected_abstention": true
+  },
+  {
+    "id": "unseen-63",
+    "category": "not_covered",
+    "query": "How do I get a stay order from the Supreme Court?",
+    "expected_abstention": true
+  },
+  {
+    "id": "unseen-64",
+    "category": "not_covered",
+    "query": "Is online betting on cricket legal?",
+    "expected_abstention": true
+  },
+  {
+    "id": "unseen-65",
+    "category": "not_covered",
+    "query": "What is the capital of Australia?",
+    "expected_abstention": true
+  },
+  {
+    "id": "unseen-66",
+    "category": "not_covered",
+    "query": "How do I get permission to fly a drone?",
+    "expected_abstention": true
+  }
+]

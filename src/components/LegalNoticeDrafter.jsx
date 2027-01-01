@@ -6,11 +6,10 @@ import {
   Download,
   Edit3,
   Eye,
-  Scale,
   Info
 } from 'lucide-react';
 import { MagicButton } from './magic/index.js';
-import { Badge, Card } from './ui/Card.jsx';
+import { Card } from './ui/Card.jsx';
 import { Input, Textarea } from './ui/FormControls.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 
@@ -229,17 +228,15 @@ Enrollment No: ${advocateBarCouncil}`;
   return (
     <div className="space-y-5">
       {/* Top Toolbar */}
-      <Card className="p-4 bg-[var(--bg-surface-subtle)] flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+      <div className="flex flex-col gap-5" data-noprint="true">
         <div className="space-y-1">
           <div className="flex items-center gap-2 flex-wrap">
-            <Scale className="w-4 h-4 text-[var(--accent-primary)]" aria-hidden="true" />
-            <h3 className="font-bold text-sm tracking-tight text-[var(--text-primary)]">
-              Procedural Legal Notice & Pleading Drafter
+            <h3 className="font-medium text-2xl text-[var(--text-primary)]">
+              Your legal notice
             </h3>
-            <Badge variant="accent">Editable notice draft</Badge>
           </div>
           <p className="text-xs text-[var(--text-muted)]">
-            Synthesized from statutory citations, party averments, and compliance timelines.
+            An editable draft based on the law and deadlines in your guidance.
           </p>
         </div>
 
@@ -270,12 +267,12 @@ Enrollment No: ${advocateBarCouncil}`;
             Print / PDF
           </MagicButton>
         </div>
-      </Card>
+      </div>
 
       {/* Template Switcher + Sample Notice Banner */}
-      <div className="space-y-2.5">
+      <div className="space-y-2.5" data-noprint="true">
         <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Statutory notice templates">
-          <span className="text-xs font-mono text-[var(--text-muted)] mr-1">Template:</span>
+          <span className="text-sm text-[var(--text-muted)] mr-2">Template</span>
           {noticeTemplates.map((t) => {
             const active = noticeType === t.id;
             return (
@@ -284,9 +281,9 @@ Enrollment No: ${advocateBarCouncil}`;
                 type="button"
                 aria-pressed={active}
                 onClick={() => setNoticeType(t.id)}
-                className={`px-2.5 py-1 rounded-md text-xs font-medium border transition-colors cursor-pointer ${
+                className={`px-4 min-h-10 rounded-full text-sm border transition-colors cursor-pointer ${
                   active
-                    ? 'bg-blue-700 dark:bg-blue-600 text-white border-blue-800 dark:border-blue-500 font-semibold'
+                    ? 'bg-[var(--accent-primary)] text-[var(--accent-contrast)] border-transparent'
                     : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:bg-[var(--bg-surface-subtle)]'
                 }`}
               >
@@ -296,7 +293,7 @@ Enrollment No: ${advocateBarCouncil}`;
           })}
         </div>
 
-        <div className="flex items-center gap-2 text-xs text-[var(--text-muted)] bg-[var(--bg-surface-subtle)] border border-[var(--border-subtle)] rounded-md px-3 py-2">
+        <div className="flex items-center gap-2 text-xs text-[var(--text-muted)] ">
           <Info className="w-3.5 h-3.5 text-[var(--accent-primary)] shrink-0" aria-hidden="true" />
           <span>
             Sample party and advocate details are pre-filled for preview. Select{' '}
@@ -309,8 +306,8 @@ Enrollment No: ${advocateBarCouncil}`;
       {isEditMode && (
         <Card className="p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border-subtle)]">
-            <h4 className="text-xs font-bold font-mono uppercase tracking-wider text-[var(--text-secondary)]">
-              Customize Pleading Parties, Reference & Advocate Details
+            <h4 className="text-lg font-medium">
+              Parties, reference and advocate
             </h4>
             <span className="text-xs text-[var(--text-muted)]">Updates preview in real time</span>
           </div>
@@ -375,7 +372,7 @@ Enrollment No: ${advocateBarCouncil}`;
       {/* Printable A4 Legal Bond Paper Preview (always paper-white for authentic print fidelity) */}
       <div
         id="printableLegalNotice"
-        className="legal-pleading-canvas bg-white text-slate-900 border border-slate-300 rounded-lg p-6 sm:p-10 shadow-md space-y-6 max-w-4xl mx-auto font-serif leading-relaxed text-sm"
+        className="legal-pleading-canvas bg-white text-slate-900 border border-slate-300 rounded-sm p-6 sm:p-12 space-y-6 max-w-4xl mx-auto font-serif leading-relaxed text-sm"
       >
         {/* Advocate Letterhead */}
         <div className="border-b-2 border-slate-900 pb-5 text-center space-y-1">
@@ -395,7 +392,7 @@ Enrollment No: ${advocateBarCouncil}`;
             <span className="font-bold">REF NO:</span>{' '}
             <span className="font-mono text-slate-800">{referenceNo}</span>
           </div>
-          <div className="font-semibold text-blue-900 uppercase tracking-wide text-[11px]">
+          <div className="font-semibold text-slate-900 uppercase tracking-wide text-[11px]">
             DISPATCHED VIA: {templateConfig.dispatchMode}
           </div>
           <div>
@@ -433,7 +430,7 @@ Enrollment No: ${advocateBarCouncil}`;
           <h2 className="font-bold text-xs sm:text-sm tracking-wide text-slate-950 uppercase leading-snug">
             {templateConfig.title}
           </h2>
-          <div className="text-xs font-semibold text-blue-900 mt-1">
+          <div className="text-xs font-semibold text-slate-900 mt-1">
             MANDATORY COMPLIANCE WINDOW: {templateConfig.complianceWindow.toUpperCase()}
           </div>
         </div>

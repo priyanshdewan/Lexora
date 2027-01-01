@@ -13,6 +13,8 @@ export const INITIAL_CORPUS = [
   {
     id: "doc-cpa-2019",
     title: "Consumer Protection Act, 2019 (Act No. 35 of 2019)",
+    // Everyday words people use for this act; the search counts them like words in the title.
+    keywords: ["refund", "refunds", "refunded", "replacement", "repair", "repairs", "warranty", "guarantee", "defect", "defects", "defective", "faulty", "broken", "damaged", "fake", "seller", "sellers", "shop", "shops", "shopkeeper", "store", "dealer", "retailer", "merchant", "customer", "buyer", "buy", "bought", "purchase", "purchased", "product", "products", "phone", "mobile", "laptop", "appliance", "fridge", "delivery", "ecommerce", "amazon", "flipkart", "overcharged", "mrp"],
     category: "statute",
     tier: 1,
     authority: "Ministry of Consumer Affairs, Food and Public Distribution",
@@ -55,6 +57,8 @@ export const INITIAL_CORPUS = [
   {
     id: "doc-tpa-1882",
     title: "Transfer of Property Act, 1882: Lease and Eviction Guidelines",
+    // Everyday words people use for this act; the search counts them like words in the title.
+    keywords: ["rent", "rental", "rented", "renting", "tenant", "tenants", "tenancy", "landlord", "landlords", "landlady", "lessor", "lessee", "flat", "apartment", "house", "room", "premises", "evict", "evicted", "evicting", "vacate", "deposit", "owner"],
     category: "statute",
     tier: 1,
     authority: "Legislative Department, Ministry of Law and Justice",
@@ -87,6 +91,8 @@ export const INITIAL_CORPUS = [
   {
     id: "doc-tm-act-1999",
     title: "Trade Marks Act, 1999 & Trade Marks Rules, 2017",
+    // Everyday words people use for this act; the search counts them like words in the title.
+    keywords: ["trademark", "trademarks", "trademarked", "logo", "logos", "brand", "brands", "branding", "tagline", "slogan", "copied", "copycat", "infringement", "infringing"],
     category: "statute",
     tier: 1,
     authority: "Controller General of Patents, Designs and Trade Marks (CGPDTM)",
@@ -119,6 +125,8 @@ export const INITIAL_CORPUS = [
   {
     id: "doc-companies-act-2013",
     title: "Companies Act, 2013 & Companies (Incorporation) Rules, 2014",
+    // Everyday words people use for this act; the search counts them like words in the title.
+    keywords: ["company", "incorporate", "incorporated", "incorporating", "startup", "startups", "business", "pvt", "ltd", "llp", "director", "directors", "shareholder", "shareholders", "founder", "founders", "mca", "roc", "spice"],
     category: "statute",
     tier: 1,
     authority: "Ministry of Corporate Affairs (MCA)",
@@ -151,6 +159,8 @@ export const INITIAL_CORPUS = [
   {
     id: "doc-ni-act-1881",
     title: "Negotiable Instruments Act, 1881: Dishonour of Cheque",
+    // Everyday words people use for this act; the search counts them like words in the title.
+    keywords: ["cheques", "check", "bounce", "bounced", "bouncing", "dishonored", "dishonoured", "returned", "insufficient", "funds", "bank", "drawer"],
     category: "statute",
     tier: 1,
     authority: "Ministry of Finance / High Courts & Subordinate Judiciary",
@@ -183,6 +193,8 @@ export const INITIAL_CORPUS = [
   {
     id: "doc-rti-act-2005",
     title: "Right to Information Act, 2005",
+    // Everyday words people use for this act; the search counts them like words in the title.
+    keywords: ["rti", "pio", "cpio", "spio", "government", "govt", "ministry", "department", "municipality", "municipal", "officer", "records"],
     category: "statute",
     tier: 1,
     authority: "Department of Personnel and Training (DoPT)",

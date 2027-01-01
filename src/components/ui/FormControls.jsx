@@ -1,7 +1,7 @@
 import React, { useId } from 'react';
 
 const baseFieldClasses =
-  'w-full rounded-xl border bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] disabled:opacity-55 disabled:cursor-not-allowed';
+  'w-full rounded-lg border bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] disabled:opacity-55 disabled:cursor-not-allowed';
 
 /**
  * Accessible text/number/password input with label, helper text, and inline error state.
@@ -27,7 +27,7 @@ export const Input = React.forwardRef(({
       {label && (
         <label
           htmlFor={fieldId}
-          className="block text-xs font-semibold text-[var(--text-secondary)]"
+          className="block text-sm font-medium text-[var(--text-secondary)]"
         >
           {label}
           {required && <span className="text-[var(--status-danger)] ml-0.5" aria-hidden="true">*</span>}
@@ -42,7 +42,7 @@ export const Input = React.forwardRef(({
         className={`${baseFieldClasses} px-3.5 py-2.5 text-base min-h-11 ${
           error
             ? 'border-[var(--status-danger)] focus-visible:ring-[var(--status-danger)]'
-            : 'border-[var(--border-strong)] hover:border-slate-400 dark:hover:border-slate-500'
+            : 'border-[var(--border-strong)] hover:border-[var(--text-muted)]'
         } ${className}`}
         {...props}
       />
@@ -86,7 +86,7 @@ export const Textarea = React.forwardRef(({
       {label && (
         <label
           htmlFor={fieldId}
-          className="block text-xs font-semibold text-[var(--text-secondary)]"
+          className="block text-sm font-medium text-[var(--text-secondary)]"
         >
           {label}
           {required && <span className="text-[var(--status-danger)] ml-0.5" aria-hidden="true">*</span>}
@@ -101,7 +101,7 @@ export const Textarea = React.forwardRef(({
         className={`${baseFieldClasses} px-4 py-3 text-base leading-relaxed ${
           error
             ? 'border-[var(--status-danger)] focus-visible:ring-[var(--status-danger)]'
-            : 'border-[var(--border-strong)] hover:border-slate-400 dark:hover:border-slate-500'
+            : 'border-[var(--border-strong)] hover:border-[var(--text-muted)]'
         } ${className}`}
         {...props}
       />
@@ -141,7 +141,7 @@ export const Select = React.forwardRef(({
       {label && (
         <label
           htmlFor={fieldId}
-          className="block text-xs font-semibold text-[var(--text-secondary)]"
+          className="block text-sm font-medium text-[var(--text-secondary)]"
         >
           {label}
           {required && <span className="text-[var(--status-danger)] ml-0.5" aria-hidden="true">*</span>}
@@ -151,7 +151,7 @@ export const Select = React.forwardRef(({
         ref={ref}
         id={fieldId}
         required={required}
-        className={`${baseFieldClasses} px-3.5 py-2.5 text-base min-h-11 border-[var(--border-strong)] hover:border-slate-400 dark:hover:border-slate-500 ${className}`}
+        className={`${baseFieldClasses} px-3.5 py-2.5 text-base min-h-11 border-[var(--border-strong)] hover:border-[var(--text-muted)] ${className}`}
         {...props}
       >
         {children}

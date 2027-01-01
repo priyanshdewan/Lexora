@@ -1,18 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
-import {
-  Scale,
-  Search,
-  Key,
-  RotateCcw,
-  AlertCircle,
-  Sparkles
-} from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
 import { ragEngine } from '../services/ragEngine.js';
 import { AgentTrace } from './AgentTrace.jsx';
 import { DossierPane } from './DossierPane.jsx';
 import { MagicButton } from './magic/index.js';
-import { Badge, Card } from './ui/Card.jsx';
-import { Input, Textarea } from './ui/FormControls.jsx';
+import { AskBox } from './AskBox.jsx';
+import { useLenisControls } from './smooth/LenisProvider.jsx';
+import { SITUATIONS } from '../data/situations.js';
+import { Input } from './ui/FormControls.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 
 export const AssistantView = ({ selectedScenarioQuery, onClearSelectedQuery }) => {
@@ -28,23 +23,8 @@ export const AssistantView = ({ selectedScenarioQuery, onClearSelectedQuery }) =
   const timersRef = useRef([]);
   const lastAutoQueryRef = useRef('');
 
-  const presetScenarios = [
-    {
-      label: 'Consumer Dispute',
-      query:
-        'Purchased a defective laptop worth 85,000 INR from an online merchant in Mumbai. The merchant refuses repair or replacement despite active statutory warranty. What is the procedure to file a complaint?'
-    },
-    {
-      label: 'Cheque Dishonour',
-      query:
-        "Received a cheque of 4,50,000 INR from a business partner which was dishonoured by the bank with memo 'Funds Insufficient'. How do I issue a legal notice and prosecute under Section 138?"
-    },
-    {
-      label: 'Trademark Conflict',
-      query:
-        'A competitor in Bengaluru has started using a brand logo phonetically identical to my registered medical device trademark. What urgent injunction procedure applies?'
-    }
-  ];
+  const resultsRef = useRef(null);
+  const { scrollTo } = useLenisControls();
 
   const clearTraceTimers = () => {
     timersRef.current.forEach(clearTimeout);
@@ -58,7 +38,7 @@ export const AssistantView = ({ selectedScenarioQuery, onClearSelectedQuery }) =
   const handleExecuteQuery = async (queryText) => {
     const q = (queryText ?? query).trim();
     if (!q) {
-      setValidationError('Please describe your factual situation or select a sample scenario.');
+      setValidationError('Describe what happened first, or pick an example below.');
       return;
     }
 
@@ -68,6 +48,7 @@ export const AssistantView = ({ selectedScenarioQuery, onClearSelectedQuery }) =
     setActiveStepIndex(0);
     setResponse(null);
     clearTraceTimers();
+    scrollTo(0, { immediate: true });
 
     timersRef.current = [
       setTimeout(() => setActiveStepIndex(1), 220),
@@ -90,7 +71,7 @@ export const AssistantView = ({ selectedScenarioQuery, onClearSelectedQuery }) =
       setErrorMsg(message);
       showToast({
         variant: 'error',
-        title: 'Analysis Failed',
+        title: 'No guidance yet',
         message
       });
     } finally {
@@ -110,24 +91,20 @@ export const AssistantView = ({ selectedScenarioQuery, onClearSelectedQuery }) =
 
   const traceSteps = [
     {
-      title: 'Query Analysis & Fact Extraction',
-      detail: 'Extract legal domain, user objective, parties, jurisdiction, and procedural stage.',
-      metadata: 'Step 1'
+      title: 'Reading your question',
+      detail: 'Finding the kind of dispute and what you need.'
     },
     {
-      title: 'Hierarchical Statutory Search',
-      detail: 'Querying indexed acts prioritizing Tier 1 Statutes and Tier 2 Regulations.',
-      metadata: 'Steps 2 & 3'
+      title: 'Searching the legal library',
+      detail: 'Acts first, then rules and regulations.'
     },
     {
-      title: 'Conflict Detection & Verification',
-      detail: 'Checking cross-statutory limitation periods, deadlines, and authority jurisdiction.',
-      metadata: 'Step 3'
+      title: 'Checking for contradictions',
+      detail: 'Comparing deadlines and where to file.'
     },
     {
-      title: '10-Step Procedural Dossier Formulation',
-      detail: 'Generating step cards, interactive checklist, and source-grounded citations.',
-      metadata: 'Steps 4–10'
+      title: 'Writing your guidance',
+      detail: 'Steps, checklist, sources and a draft notice.'
     }
   ];
 
@@ -141,183 +118,108 @@ export const AssistantView = ({ selectedScenarioQuery, onClearSelectedQuery }) =
     setActiveStepIndex(0);
   };
 
-  return (
-    <div className="lexora-workspace min-h-[calc(100dvh-5rem)] lg:h-[calc(100dvh-5rem)] flex flex-col lg:flex-row lg:overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)]">
-      {/* Left Pane: Query Input, Scenarios & Agent Trace */}
-      <div className="w-full lg:w-[36%] border-b lg:border-b-0 lg:border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] flex flex-col lg:h-full lg:overflow-hidden">
-        {/* Workspace Header */}
-        <div className="px-4 py-3 border-b border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] shrink-0 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-md border border-blue-700 dark:border-blue-800 bg-blue-700 dark:bg-blue-950/80 text-white dark:text-blue-400 flex items-center justify-center shrink-0">
-              <Scale className="w-4 h-4" aria-hidden="true" />
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-sm font-bold tracking-tight truncate">Your legal question</h1>
-                <Badge variant="success">Source references</Badge>
-              </div>
-              <p className="text-xs text-[var(--text-muted)] truncate">
-                Describe what happened. Explore what comes next.
-              </p>
-            </div>
-          </div>
+  const ask = (text) => {
+    setQuery(text);
+    handleExecuteQuery(text);
+  };
 
-          <MagicButton
-            variant="ghost"
-            size="sm"
-            icon={Key}
-            onClick={() => setShowApiKeyInput((prev) => !prev)}
-            aria-expanded={showApiKeyInput}
-          >
-            {showApiKeyInput ? 'Hide Key' : 'API Key'}
-          </MagicButton>
-        </div>
+  const started = isLoading || response;
 
-        {/* Scrollable Left Body */}
-        <div data-lenis-prevent className="flex-1 overflow-y-auto p-5 space-y-5">
-          {showApiKeyInput && (
-            <Card className="p-3.5 bg-[var(--bg-surface-subtle)]">
-              <Input
-                type="password"
-                label="Gemini API Key (Optional)"
-                hint="Built-in deterministic statutory engine runs locally by default."
-                value={apiKey}
-                onChange={(e) => setApiKey(e.target.value)}
-                placeholder="Enter Gemini API key..."
-                className="font-mono"
-              />
-            </Card>
-          )}
+  // On narrow screens the question sits above the results, so bring the results into view.
+  useEffect(() => {
+    if (response && window.matchMedia('(max-width: 1023px)').matches) {
+      scrollTo(resultsRef.current, { offset: -72 });
+    }
+  }, [response]);
 
-          {/* Quick Preset Scenario Chips */}
-          <div className="space-y-2">
-            <span className="text-[11px] font-mono uppercase tracking-wider text-[var(--text-muted)] block">
-              Try an example
-            </span>
-            <div className="flex flex-wrap gap-1.5">
-              {presetScenarios.map((sc, idx) => (
-                <MagicButton
-                  key={idx}
-                  variant="secondary"
-                  size="sm"
-                  icon={Sparkles}
-                  onClick={() => {
-                    setQuery(sc.query);
-                    handleExecuteQuery(sc.query);
-                  }}
-                >
-                  {sc.label}
-                </MagicButton>
-              ))}
-            </div>
-          </div>
+  const askBox = (
+    <AskBox
+      value={query}
+      error={validationError}
+      loading={isLoading}
+      rows={started ? 4 : 3}
+      onSubmit={() => handleExecuteQuery()}
+      onChange={(text) => {
+        setQuery(text);
+        if (validationError) setValidationError('');
+      }}
+    >
+      {started ? <span /> : null}
+    </AskBox>
+  );
 
-          {/* Factual Query Form Card */}
-          <Card className="p-4 space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-                Describe your situation
-              </span>
-              {query && (
-                <MagicButton variant="ghost" size="sm" icon={RotateCcw} onClick={handleReset}>
-                  Reset
-                </MagicButton>
-              )}
-            </div>
+  const keySettings = (
+    <div>
+      <button type="button" className="lexora-link text-sm" aria-expanded={showApiKeyInput} onClick={() => setShowApiKeyInput((prev) => !prev)}>
+        {showApiKeyInput ? 'Hide Gemini key' : 'Use your own Gemini key'}
+      </button>
+      {showApiKeyInput && (
+        <Input
+          type="password"
+          label="Gemini API key (optional)"
+          hint="Without a key, Lexora uses its built-in engine on this device."
+          value={apiKey}
+          onChange={(e) => setApiKey(e.target.value)}
+          containerClassName="mt-2 max-w-md"
+        />
+      )}
+    </div>
+  );
 
-            <Textarea
-              rows={5}
-              aria-label="Describe your situation"
-              value={query}
-              error={validationError}
-              onChange={(e) => {
-                setQuery(e.target.value);
-                if (validationError) setValidationError('');
-              }}
-              onKeyDown={(e) => {
-                if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && !isLoading) {
-                  e.preventDefault();
-                  handleExecuteQuery();
-                }
-              }}
-              placeholder="What happened? Include your city, important dates, and what you would like to resolve."
-            />
+  const errorNotice = errorMsg && (
+    <div role="alert" className="flex items-start gap-3 rounded-lg p-4 border border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] text-sm">
+      <AlertCircle className="w-4 h-4 mt-1 shrink-0 text-[var(--status-danger)]" aria-hidden="true" />
+      <div className="flex-1 min-w-0">
+        <p className="font-medium text-[var(--status-danger)]">Your guidance could not be prepared</p>
+        <p className="text-[var(--text-secondary)] mt-1 break-words">{errorMsg}</p>
+      </div>
+      <MagicButton variant="secondary" size="sm" onClick={() => handleExecuteQuery()}>Try again</MagicButton>
+    </div>
+  );
 
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-              <span className="text-xs font-mono text-[var(--text-muted)]">
-                Press{' '}
-                <kbd className="px-1.5 py-0.5 rounded border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] text-[11px]">
-                  Ctrl+Enter
-                </kbd>{' '}
-                to run
-              </span>
+  if (!started) {
+    return (
+      <div className="lexora-wrap py-16 sm:py-24">
+        <div className="max-w-3xl mx-auto">
+          <h1 className="lexora-display">What happened?</h1>
+          <p className="lexora-lede mt-6 mb-9">Write it the way you would tell a friend. Dates, amounts and your city all help.</p>
+          {askBox}
+          <div className="mt-3">{keySettings}</div>
+          {errorNotice && <div className="mt-6">{errorNotice}</div>}
 
-              <MagicButton
-                variant="primary"
-                size="md"
-                loading={isLoading}
-                onClick={() => handleExecuteQuery()}
-                disabled={isLoading || !query.trim()}
-                icon={Search}
-              >
-                {isLoading ? 'Preparing your guidance…' : 'Get guidance'}
-              </MagicButton>
-            </div>
-          </Card>
-
-          {/* Error Feedback Banner */}
-          {errorMsg && (
-            <Card
-              role="alert"
-              className="p-3.5 border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] flex items-start justify-between gap-3"
-            >
-              <div className="flex items-start gap-2 text-xs text-[var(--status-danger)]">
-                <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" aria-hidden="true" />
-                <div>
-                  <p className="font-semibold">Analysis Interrupted</p>
-                  <p className="text-[var(--text-secondary)] mt-0.5">{errorMsg}</p>
-                </div>
-              </div>
-              <MagicButton
-                variant="secondary"
-                size="sm"
-                onClick={() => handleExecuteQuery()}
-              >
-                Retry
-              </MagicButton>
-            </Card>
-          )}
-
-          {response && <a href="#guidance-results" className="lexora-text-button lg:hidden">View your guidance ↓</a>}
-          {/* Execution Trace */}
-          <details className="rounded-xl border border-[var(--border-subtle)] p-4"><summary className="cursor-pointer font-semibold text-sm">How your question is processed</summary>
-          <AgentTrace
-            steps={traceSteps}
-            activeStepIndex={activeStepIndex}
-            isRunning={isLoading}
-          />
-          </details>
-
-          {/* Statutory Grounding Notice */}
-          <Card className="p-3.5 bg-[var(--bg-surface-subtle)] text-xs space-y-1">
-            <p className="font-semibold text-[var(--text-primary)]">Statutory Grounding Notice</p>
-            <p className="text-[var(--text-muted)] leading-relaxed">
-              Outputs are derived strictly from retrieved primary instruments. When provisions are missing, the engine issues verification disclaimers rather than fabricating steps.
-            </p>
-          </Card>
+          <h2 className="mt-16 mb-4 text-lg font-medium">Or try an example</h2>
+          <ul>
+            {SITUATIONS.map((item) => (
+              <li key={item.title} className="border-t border-[var(--border-subtle)] last:border-b">
+                <button type="button" onClick={() => ask(item.query)} className="group w-full py-4 flex flex-wrap items-baseline justify-between gap-x-6 text-left cursor-pointer">
+                  <span className="text-lg transition-transform duration-500 ease-[var(--ease-out)] group-hover:translate-x-2">{item.title}</span>
+                  <span className="text-sm text-[var(--text-muted)]">{item.law}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-10 text-sm text-[var(--text-muted)] max-w-[60ch]">
+            Guidance comes only from the documents in Legal sources. If they do not cover your question, Lexora tells you.
+          </p>
         </div>
       </div>
+    );
+  }
 
-      {/* Right Pane: Live Dossier & Document Inspector */}
-      <div id="guidance-results" tabIndex={-1} className="min-w-0 flex-1 lg:h-full lg:overflow-hidden p-3 sm:p-5 bg-[var(--bg-canvas)]">
-        <DossierPane
-          responseData={response}
-          isLoading={isLoading}
-          onSelectScenario={(q) => {
-            setQuery(q);
-            handleExecuteQuery(q);
-          }}
-        />
+  return (
+    <div className="lexora-wrap guidance">
+      <aside className="guidance-side space-y-6" aria-label="Your question" data-lenis-prevent data-noprint="true">
+        <div className="flex items-center justify-between gap-2">
+          <h1 className="text-lg font-medium">Your question</h1>
+          <MagicButton variant="ghost" size="sm" onClick={handleReset} disabled={isLoading}>Start over</MagicButton>
+        </div>
+        {askBox}
+        {errorNotice}
+        <AgentTrace steps={traceSteps} activeStepIndex={activeStepIndex} isRunning={isLoading} />
+        {keySettings}
+      </aside>
+      <div id="guidance-results" ref={resultsRef} tabIndex={-1} className="min-w-0 outline-none">
+        <DossierPane responseData={response} isLoading={isLoading} />
       </div>
     </div>
   );

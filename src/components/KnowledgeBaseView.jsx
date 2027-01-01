@@ -1,17 +1,7 @@
 import React, { useState, useMemo } from 'react';
-import {
-  Database,
-  Plus,
-  Search,
-  FileText,
-  Check,
-  ChevronDown,
-  ChevronUp,
-  RotateCcw
-} from 'lucide-react';
+import { Plus, Search, Check } from 'lucide-react';
 import { ragEngine } from '../services/ragEngine.js';
 import { MagicButton } from './magic/index.js';
-import { Badge, Card } from './ui/Card.jsx';
 import { Input, Textarea, Select } from './ui/FormControls.jsx';
 import { Modal } from './ui/Modal.jsx';
 import { useToast } from '../context/ToastContext.jsx';
@@ -22,7 +12,7 @@ export const KnowledgeBaseView = ({ onCorpusUpdated }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTier, setSelectedTier] = useState('all');
   const [showAddModal, setShowAddModal] = useState(false);
-  const [collapsedDocs, setCollapsedDocs] = useState({});
+  const [openDocs, setOpenDocs] = useState({});
 
   // New document form state
   const [title, setTitle] = useState('');
@@ -64,9 +54,9 @@ export const KnowledgeBaseView = ({ onCorpusUpdated }) => {
     });
   }, [documents, searchQuery, selectedTier]);
 
-  const toggleDocExpanded = (id) => {
-    setCollapsedDocs((prev) => ({ ...prev, [id]: !prev[id] }));
-  };
+  // Sources start closed, and open on their own while you search so matches are visible.
+  const isDocOpen = (id) => openDocs[id] ?? Boolean(searchQuery.trim());
+  const toggleDocExpanded = (id) => setOpenDocs((prev) => ({ ...prev, [id]: !isDocOpen(id) }));
 
   const resetForm = () => {
     setTitle('');
@@ -125,8 +115,8 @@ export const KnowledgeBaseView = ({ onCorpusUpdated }) => {
     setSaveSuccess(true);
     showToast({
       variant: 'success',
-      title: 'Statute Indexed',
-      message: `${newDoc.title} added to the retrieval corpus.`
+      title: 'Source added',
+      message: `${newDoc.title} is now part of the library.`
     });
 
     setTimeout(() => {
@@ -137,81 +127,46 @@ export const KnowledgeBaseView = ({ onCorpusUpdated }) => {
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-16 space-y-8 text-[var(--text-primary)]">
-      {/* Header Banner */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between pb-6 border-b border-[var(--border-subtle)] gap-4">
-        <div className="space-y-3">
-          <Badge variant="accent" className="px-3 py-1 tracking-wide uppercase">
-            <Database className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Your reference library</span>
-          </Badge>
-
-          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight font-sans">
-            Explore{' '}
-            <span className="bg-gradient-to-r from-blue-700 via-blue-600 to-cyan-600 dark:from-blue-400 dark:via-cyan-400 dark:to-emerald-300 bg-clip-text text-transparent">
-              legal sources
-            </span>
-          </h1>
-
-          <p className="text-xs sm:text-sm max-w-xl leading-relaxed text-[var(--text-secondary)]">
-            Browse the documents behind your guidance. Search by title, section, or keyword, or add a source of your own.
+    <div className="lexora-wrap py-16 sm:py-24">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-14">
+        <div>
+          <h1 className="lexora-display">The legal library</h1>
+          <p className="lexora-lede mt-6">
+            Every answer comes from these {documents.length} sources and their {totalSections} sections. Read them here, or add one of your own.
           </p>
         </div>
-
-        <MagicButton
-          variant="primary"
-          size="md"
-          icon={Plus}
-          onClick={() => setShowAddModal(true)}
-          className="self-start md:self-auto"
-        >
-          Add a legal source
+        <MagicButton size="lg" icon={Plus} onClick={() => setShowAddModal(true)} className="self-start md:self-auto">
+          Add a source
         </MagicButton>
-      </div>
-
-      {/* Metrics Strip */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        {[
-          { label: 'Indexed Acts / Statutes', value: documents.length },
-          { label: 'Total Sections / Chunks', value: totalSections },
-          { label: 'Primary Hierarchy', value: 'Tier 1 & 2' },
-          { label: 'Retrieval Engine', value: 'BM25 + Tier' }
-        ].map((metric) => (
-          <Card key={metric.label} className="p-4 space-y-1">
-            <span className="text-[11px] font-mono uppercase block text-[var(--text-muted)]">
-              {metric.label}
-            </span>
-            <span className="text-xl font-bold font-mono text-[var(--text-primary)]">
-              {metric.value}
-            </span>
-          </Card>
-        ))}
       </div>
 
       {/* Search & Tier Filter */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
         <div className="relative flex-1">
           <Search
-            className="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-2.5 pointer-events-none"
+            className="w-4 h-4 text-[var(--text-muted)] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
             aria-hidden="true"
           />
           <input
             type="search"
-            aria-label="Search indexed statutes, sections, keywords, or authorities"
+            aria-label="Search legal sources"
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search indexed statutes, sections, keywords, or authorities..."
-            className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] pl-9 pr-4 py-3 text-base focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] transition-colors"
+            onChange={(e) => {
+              setSearchQuery(e.target.value);
+              setOpenDocs({});
+            }}
+            placeholder="Search by act, section or keyword"
+            className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] pl-11 pr-4 py-3 text-base focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] transition-colors"
           />
         </div>
 
         <Select
-          aria-label="Filter by priority tier"
+          aria-label="Filter by tier"
           value={selectedTier}
           onChange={(e) => setSelectedTier(e.target.value)}
           containerClassName="sm:w-72"
         >
-          <option value="all">All Priority Tiers</option>
+          <option value="all">All tiers</option>
           <option value="1">Tier 1: Official Laws and Statutes</option>
           <option value="2">Tier 2: Government Rules and Regulations</option>
           <option value="3">Tier 3: Government Notifications</option>
@@ -221,109 +176,60 @@ export const KnowledgeBaseView = ({ onCorpusUpdated }) => {
         </Select>
       </div>
 
-      {/* Document Listing or Empty State */}
       {filteredDocs.length === 0 ? (
-        <Card className="p-8 text-center space-y-3">
-          <Database className="w-8 h-8 text-[var(--text-muted)] mx-auto" aria-hidden="true" />
-          <div className="space-y-1">
-            <h2 className="text-sm font-semibold text-[var(--text-primary)]">
-              No matching statutory documents found
-            </h2>
-            <p className="text-xs text-[var(--text-muted)]">
-              Try clearing your search filter or index a custom statutory document.
-            </p>
-          </div>
-          <MagicButton
-            variant="secondary"
-            size="sm"
-            icon={RotateCcw}
-            onClick={() => {
-              setSearchQuery('');
-              setSelectedTier('all');
-            }}
-          >
-            Clear Search & Tier Filters
+        <div className="py-20">
+          <h2 className="text-2xl font-medium">No sources match</h2>
+          <p className="text-[var(--text-muted)] mt-2 mb-6">Try a different word, or show everything again.</p>
+          <MagicButton variant="secondary" onClick={() => { setSearchQuery(''); setSelectedTier('all'); setOpenDocs({}); }}>
+            Clear search and filter
           </MagicButton>
-        </Card>
+        </div>
       ) : (
-        <div className="space-y-4">
+        <div className="mt-10">
           {filteredDocs.map((doc) => {
-            const isCollapsed = !!collapsedDocs[doc.id];
+            const isOpen = isDocOpen(doc.id);
             return (
-              <Card key={doc.id} className="p-5 space-y-4">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-[var(--border-subtle)] gap-2">
-                  <div className="space-y-0.5">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <h2 className="font-semibold text-base text-[var(--text-primary)]">{doc.title}</h2>
-                      <Badge variant="accent">Tier {doc.tier}</Badge>
-                    </div>
-                    <p className="text-xs text-[var(--text-muted)]">
-                      Authority: {doc.authority} | Jurisdiction: {doc.jurisdiction}
-                    </p>
-                  </div>
-
-                  <div className="flex items-center gap-3 self-start sm:self-auto">
-                    <span className="text-xs font-mono text-[var(--text-muted)]">
-                      {doc.sections.length} {doc.sections.length === 1 ? 'Section' : 'Sections'}
+              <article key={doc.id} className="border-t border-[var(--border-subtle)] last:border-b">
+                <h2>
+                  <button
+                    type="button"
+                    onClick={() => toggleDocExpanded(doc.id)}
+                    aria-expanded={isOpen}
+                    aria-controls={`source-${doc.id}`}
+                    className="group w-full flex items-center justify-between gap-6 py-6 sm:py-8 text-left cursor-pointer"
+                  >
+                    <span className="min-w-0">
+                      <span className="block text-[clamp(1.25rem,2.2vw,1.75rem)] leading-tight tracking-[-.03em]">{doc.title}</span>
+                      <span className="block text-sm text-[var(--text-muted)] mt-2">Tier {doc.tier}. {doc.authority}</span>
                     </span>
-                    <button
-                      type="button"
-                      onClick={() => toggleDocExpanded(doc.id)}
-                      aria-expanded={!isCollapsed}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
-                    >
-                      <span>{isCollapsed ? 'Expand' : 'Collapse'}</span>
-                      {isCollapsed ? (
-                        <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
-                      ) : (
-                        <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" />
-                      )}
-                    </button>
-                  </div>
-                </div>
-
-                {!isCollapsed && (
-                  <div className="space-y-3">
+                    <span className={`shrink-0 grid place-items-center w-11 h-11 rounded-full border transition-[transform,background-color,color,border-color] duration-500 ease-[var(--ease-out)] ${isOpen ? 'rotate-45 bg-[var(--accent-primary)] text-[var(--accent-contrast)] border-transparent' : 'border-[var(--border-strong)] group-hover:bg-[var(--bg-surface-subtle)]'}`}>
+                      <Plus className="w-5 h-5" strokeWidth={1.5} aria-hidden="true" />
+                    </span>
+                  </button>
+                </h2>
+                <div id={`source-${doc.id}`} className="fold" data-open={isOpen}>
+                  <div>
+                    <p className="text-sm text-[var(--text-muted)] pb-6">Applies to: {doc.jurisdiction}</p>
                     {doc.sections.map((sec, sIdx) => (
-                      <div
-                        key={sIdx}
-                        className="border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] rounded-lg p-4 space-y-2.5 text-xs"
-                      >
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <div className="flex items-center gap-2 font-semibold text-[var(--text-primary)]">
-                            <FileText className="w-3.5 h-3.5 text-[var(--accent-primary)] shrink-0" aria-hidden="true" />
-                            <span>
-                              {sec.sectionNumber} {sec.clause ? `(${sec.clause})` : ''}: {sec.title}
-                            </span>
-                          </div>
-                          <span className="text-xs font-mono text-[var(--text-muted)]">
-                            Page {sec.pageNumber}
-                          </span>
+                      <section key={sIdx} className="grid md:grid-cols-[14rem_minmax(0,1fr)] gap-x-10 gap-y-3 pb-12">
+                        <div>
+                          <p className="font-medium">{sec.sectionNumber}</p>
+                          <p className="text-sm text-[var(--text-muted)]">{sec.clause ? `${sec.clause}, ` : ''}page {sec.pageNumber}</p>
                         </div>
-
-                        <p className="leading-relaxed pl-0 sm:pl-5 text-[var(--text-secondary)]">
-                          {sec.content}
-                        </p>
-
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pl-0 sm:pl-5 pt-2.5 border-t border-[var(--border-subtle)] text-xs">
-                          <div>
-                            <span className="text-[var(--text-muted)]">Prescribed Fee: </span>
-                            <span className="text-[var(--text-primary)]">{sec.fees}</span>
-                          </div>
-                          <div>
-                            <span className="text-[var(--text-muted)]">Statutory Deadline: </span>
-                            <span className="text-[var(--status-warning)] font-semibold">{sec.deadlines}</span>
-                          </div>
-                          <div>
-                            <span className="text-[var(--text-muted)]">Filing Portal: </span>
-                            <span className="text-[var(--text-primary)]">{sec.portal}</span>
-                          </div>
+                        <div className="max-w-[46rem]">
+                          <h3 className="text-lg font-medium">{sec.title}</h3>
+                          <p className="font-serif text-lg leading-relaxed mt-2">{sec.content}</p>
+                          <dl className="grid sm:grid-cols-3 gap-5 mt-6 text-sm">
+                            <div><dt className="text-[var(--text-muted)]">Fee</dt><dd>{sec.fees}</dd></div>
+                            <div><dt className="text-[var(--text-muted)]">Deadline</dt><dd className="text-[var(--status-warning)]">{sec.deadlines}</dd></div>
+                            <div><dt className="text-[var(--text-muted)]">Where to file</dt><dd>{sec.portal}</dd></div>
+                          </dl>
                         </div>
-                      </div>
+                      </section>
                     ))}
                   </div>
-                )}
-              </Card>
+                </div>
+              </article>
             );
           })}
         </div>
@@ -337,15 +243,14 @@ export const KnowledgeBaseView = ({ onCorpusUpdated }) => {
           setFormErrors({});
         }}
         titleId="add-document-modal-title"
-        title="Add Legal Document to Knowledge Base"
-        subtitle="Index custom statutes, notifications, or rules into local corpus storage"
-        icon={Database}
+        title="Add a legal source"
+        subtitle="Saved in this browser and used in your answers"
         maxWidthClass="max-w-2xl"
       >
         <form onSubmit={handleAddDocument} noValidate className="p-5 space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input
-              label="Document / Statute Title"
+              label="Title"
               required
               value={title}
               error={formErrors.title}
@@ -356,7 +261,7 @@ export const KnowledgeBaseView = ({ onCorpusUpdated }) => {
               placeholder="e.g. State Tenancy Regulations, 2024"
             />
             <Input
-              label="Governing Authority"
+              label="Issued by"
               value={authority}
               onChange={(e) => setAuthority(e.target.value)}
               placeholder="e.g. Department of Revenue"
@@ -364,7 +269,7 @@ export const KnowledgeBaseView = ({ onCorpusUpdated }) => {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <Select label="Priority Tier" value={tier} onChange={(e) => setTier(e.target.value)}>
+            <Select label="Tier" value={tier} onChange={(e) => setTier(e.target.value)}>
               <option value="1">Tier 1: Law / Statute</option>
               <option value="2">Tier 2: Rule / Regulation</option>
               <option value="3">Tier 3: Notification</option>
@@ -402,7 +307,7 @@ export const KnowledgeBaseView = ({ onCorpusUpdated }) => {
           />
 
           <Textarea
-            label="Statutory Provision Text (Chunk Content)"
+            label="Text of the section"
             required
             rows={4}
             value={content}
@@ -452,7 +357,7 @@ export const KnowledgeBaseView = ({ onCorpusUpdated }) => {
               size="md"
               icon={saveSuccess ? Check : Plus}
             >
-              {saveSuccess ? 'Document Indexed' : 'Save & Index Document'}
+              {saveSuccess ? 'Source added' : 'Add source'}
             </MagicButton>
           </div>
         </form>

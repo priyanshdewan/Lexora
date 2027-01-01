@@ -4,10 +4,10 @@ import { animate, stagger } from 'animejs';
  * Shared motion design tokens for consistent pacing across the app.
  */
 export const MOTION_TOKENS = {
-  durationFast: 180,
-  durationBase: 320,
-  durationSlow: 460,
-  easeOut: 'outCubic',
+  durationFast: 200,
+  durationBase: 450,
+  durationSlow: 800,
+  easeOut: 'outExpo',
   easeInOut: 'inOutCubic',
   easeSpring: 'outBack(1.3)'
 };
@@ -18,6 +18,14 @@ export const MOTION_TOKENS = {
 export const prefersReducedMotion = () => {
   if (typeof window === 'undefined') return false;
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+};
+
+/**
+ * Opacity-only page change, so sticky elements inside the page keep working.
+ */
+export const animatePageEntrance = (target) => {
+  if (!target || prefersReducedMotion()) return null;
+  return animate(target, { opacity: [0, 1], duration: 500, ease: 'outQuad' });
 };
 
 /**
@@ -138,7 +146,7 @@ export const observeScrollReveal = (elements, options = {}) => {
     const entering = [...pending].filter(el => el.getBoundingClientRect().top < window.innerHeight * .95);
     if (!entering.length) return;
     entering.forEach(el => pending.delete(el));
-    animations.push(animateStaggeredEntrance(entering, { yOffset: options.yOffset || 8, staggerDelay: options.staggerDelay || 50 }));
+    animations.push(animateStaggeredEntrance(entering, { yOffset: options.yOffset || 8, staggerDelay: options.staggerDelay || 50, duration: options.duration }));
   };
   const unsubscribe = options.subscribeScroll?.(reveal);
   window.addEventListener('scroll', reveal, { passive: true });

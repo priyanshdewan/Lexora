@@ -2,7 +2,7 @@ import React from 'react';
 
 const BADGE_VARIANTS = {
   neutral: 'bg-[var(--bg-surface-subtle)] border-[var(--border-subtle)] text-[var(--text-secondary)]',
-  accent: 'bg-blue-50 border-blue-200 text-blue-800 dark:bg-blue-950/70 dark:border-blue-800 dark:text-blue-300',
+  accent: 'bg-[var(--accent-soft)] border-transparent text-[var(--accent-primary)]',
   success: 'bg-[var(--status-success-bg)] border-[var(--status-success-border)] text-[var(--status-success)]',
   warning: 'bg-[var(--status-warning-bg)] border-[var(--status-warning-border)] text-[var(--status-warning)]',
   danger: 'bg-[var(--status-danger-bg)] border-[var(--status-danger-border)] text-[var(--status-danger)]'
@@ -13,7 +13,7 @@ const BADGE_VARIANTS = {
  */
 export const Badge = ({ children, variant = 'neutral', className = '' }) => (
   <span
-    className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border text-xs font-semibold ${BADGE_VARIANTS[variant] || BADGE_VARIANTS.neutral} ${className}`}
+    className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border text-xs font-medium ${BADGE_VARIANTS[variant] || BADGE_VARIANTS.neutral} ${className}`}
   >
     {children}
   </span>
@@ -49,7 +49,7 @@ export const DossierSkeleton = () => (
   <div
     role="status"
     aria-label="Preparing your legal guidance"
-    className="h-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 space-y-5 overflow-hidden"
+    className="space-y-8 overflow-hidden"
   >
     <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--border-subtle)]">
       <div className="flex items-center gap-2">
@@ -66,11 +66,11 @@ export const DossierSkeleton = () => (
       <Skeleton className="h-3.5 w-5/6" />
     </div>
 
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+    <div className="grid grid-cols-1 gap-8">
       {[1, 2, 3, 4].map((n) => (
         <div
           key={n}
-          className="rounded-md border border-[var(--border-subtle)] p-4 space-y-2.5"
+          className="border-t border-[var(--border-subtle)] pt-5 space-y-3"
         >
           <div className="flex items-center justify-between">
             <Skeleton className="h-5 w-16" />
@@ -82,6 +82,6 @@ export const DossierSkeleton = () => (
         </div>
       ))}
     </div>
-    <span className="sr-only">Scanning statutory corpus and assembling 10-step dossier...</span>
+    <span className="sr-only">Searching the legal sources and preparing your guidance.</span>
   </div>
 );

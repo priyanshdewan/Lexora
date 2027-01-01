@@ -96,7 +96,7 @@ export const ToastProvider = ({ children }) => {
       <div
         aria-live="polite"
         aria-atomic="false"
-        className="fixed bottom-4 left-4 sm:left-auto right-4 z-[var(--z-toast)] flex flex-col gap-2 pointer-events-none"
+        data-noprint="true" className="fixed bottom-4 left-4 sm:left-auto right-4 z-[var(--z-toast)] flex flex-col gap-2 pointer-events-none"
       >
         {toasts.map((toast) => (
           <ToastItem key={toast.id} toast={toast} onDismiss={dismissToast} />

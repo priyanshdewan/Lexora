@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useCallback, lazy, Suspense } from 'react';
+import React, { useState, useRef, useEffect, useLayoutEffect, useCallback, lazy, Suspense } from 'react';
 import { HeroConsole } from './components/HeroConsole.jsx';
 const PerformanceSection = lazy(() => import('./components/PerformanceSection.jsx').then(m => ({ default: m.PerformanceSection })));
 import { AssistantView } from './components/AssistantView.jsx';
@@ -9,12 +9,8 @@ import { DomainSettingsModal } from './components/DomainSettingsModal.jsx';
 import { LenisProvider, useLenisScroll, useLenisControls } from './components/smooth/LenisProvider.jsx';
 import { CommandPalette } from './components/ui/CommandPalette.jsx';
 import { ragEngine } from './services/ragEngine.js';
-import { animatePanelEntrance } from './utils/motion.js';
+import { animatePageEntrance } from './utils/motion.js';
 import {
-  Scale,
-  Database,
-  Cpu,
-  MessageSquare,
   Search,
   Menu,
   X,
@@ -23,28 +19,48 @@ import {
 } from 'lucide-react';
 import { useTheme } from './context/ThemeContext.jsx';
 
-const ScrollProgressLine = () => {
-  const barRef = useRef(null);
+const NAV_ITEMS = [
+  { id: 'overview', label: 'Home' },
+  { id: 'assistant', label: 'Ask Lexora' },
+  { id: 'performance', label: 'How it works' },
+  { id: 'knowledge', label: 'Legal sources' }
+];
+const FOOTER_ITEMS = [
+  { id: 'knowledge', label: 'Legal sources' },
+  { id: 'privacy', label: 'Privacy' },
+  { id: 'terms', label: 'Terms' }
+];
+const MOBILE_ITEMS = [...NAV_ITEMS, ...FOOTER_ITEMS.slice(1)];
 
-  const handleScroll = useCallback(({ progress }) => {
-    if (barRef.current) {
-      barRef.current.style.transform = `scaleX(${Math.min(1, Math.max(0, progress || 0))})`;
-    }
-  }, []);
+/** Primary links with a marker that slides to the current page. */
+const PrimaryNav = ({ currentView, onNavigate }) => {
+  const navRef = useRef(null);
+  const markerRef = useRef(null);
 
-  useLenisScroll(handleScroll);
+  useLayoutEffect(() => {
+    const place = () => {
+      const current = navRef.current?.querySelector('[aria-current="page"]');
+      const marker = markerRef.current;
+      if (!marker) return;
+      marker.style.opacity = current ? '1' : '0';
+      if (current) marker.style.transform = `translateX(${current.offsetLeft}px) scaleX(${current.offsetWidth})`;
+    };
+    place();
+    const observer = new ResizeObserver(place);
+    // Button widths change when the web font arrives, even if the nav itself does not resize.
+    [navRef.current, ...navRef.current.querySelectorAll('button')].forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [currentView]);
 
   return (
-    <div
-      aria-hidden="true"
-      className="absolute bottom-0 left-0 right-0 h-[2px] bg-transparent pointer-events-none overflow-hidden"
-    >
-      <div
-        ref={barRef}
-        className="h-full w-full origin-left bg-gradient-to-r from-blue-600 via-cyan-500 to-emerald-500"
-        style={{ transform: 'scaleX(0)' }}
-      />
-    </div>
+    <nav ref={navRef} aria-label="Primary navigation" className="lexora-nav">
+      {NAV_ITEMS.map((item) => (
+        <button key={item.id} type="button" onClick={() => onNavigate(item.id)} aria-current={currentView === item.id ? 'page' : undefined} className="lexora-nav-link">
+          {item.label}
+        </button>
+      ))}
+      <span ref={markerRef} aria-hidden="true" className="lexora-nav-marker" />
+    </nav>
   );
 };
 
@@ -72,7 +88,7 @@ const AppShell = () => {
 
   useEffect(() => {
     if (mainRef.current) {
-      const animation = animatePanelEntrance(mainRef.current, { yOffset: 6, scaleFrom: 1, duration: 240 });
+      const animation = animatePageEntrance(mainRef.current);
       return () => animation?.revert();
     }
   }, [currentView]);
@@ -91,44 +107,68 @@ const AppShell = () => {
     navigateTo('assistant');
   };
 
-  const navItems = [
-    { id: 'overview', label: 'Home' },
-    { id: 'assistant', label: 'Ask Lexora', icon: MessageSquare },
-    { id: 'performance', label: 'How it works', icon: Cpu },
-    { id: 'knowledge', label: 'Legal sources', icon: Database, badge: docCount },
-    { id: 'privacy', label: 'Privacy' },
-    { id: 'terms', label: 'Terms' }
-  ];
+  const headerRef = useRef(null);
+  useLenisScroll(useCallback(({ scroll }) => {
+    if (headerRef.current) headerRef.current.dataset.scrolled = String(scroll > 8);
+  }, []));
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return undefined;
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const closeOnEscape = (e) => { if (e.key === 'Escape') setMobileMenuOpen(false); };
+    const desktop = window.matchMedia('(min-width: 1024px)');
+    const closeOnDesktop = () => { if (desktop.matches) setMobileMenuOpen(false); };
+    window.addEventListener('keydown', closeOnEscape);
+    desktop.addEventListener('change', closeOnDesktop);
+    return () => {
+      document.body.style.overflow = overflow;
+      window.removeEventListener('keydown', closeOnEscape);
+      desktop.removeEventListener('change', closeOnDesktop);
+    };
+  }, [mobileMenuOpen]);
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">
-      <a href="#main-content" className="lexora-skip">Skip to main content</a>
-      <header className="lexora-header">
+      <a data-noprint="true" href="#main-content" className="lexora-skip">Skip to main content</a>
+      <header ref={headerRef} className="lexora-header">
         <div className="lexora-header-inner">
-          <button onClick={() => navigateTo('overview')} className="lexora-brand" aria-label="Lexora home"><span className="lexora-brand-mark"><Scale aria-hidden="true" className="w-5 h-5" /></span>Lexora<span className="lexora-brand-caption">Legal clarity</span></button>
-          <nav aria-label="Primary navigation" className="hidden lg:flex gap-1">{navItems.filter(item => !['privacy', 'terms'].includes(item.id)).map(item => <button key={item.id} onClick={() => navigateTo(item.id)} aria-current={currentView === item.id ? 'page' : undefined} className="lexora-nav-link">{item.label}</button>)}</nav>
-          <div className="flex items-center gap-1 sm:gap-2">
-            <button className="lexora-icon-button" onClick={() => setIsCommandPaletteOpen(true)} aria-label="Open shortcuts (Ctrl+K)"><Search className="w-5 h-5" aria-hidden="true" /></button>
-            <button className="lexora-icon-button" onClick={toggleTheme} aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}>{isDark ? <Sun className="w-5 h-5" aria-hidden="true" /> : <Moon className="w-5 h-5" aria-hidden="true" />}</button>
-            <button className="lexora-icon-button lg:hidden" onClick={() => setMobileMenuOpen(prev => !prev)} aria-expanded={mobileMenuOpen} aria-controls="mobile-nav-drawer" aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}>{mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}</button>
+          <button type="button" onClick={() => navigateTo('overview')} className="lexora-brand" aria-label="Lexora home"><span className="lexora-brand-mark" aria-hidden="true" />Lexora</button>
+          <PrimaryNav currentView={currentView} onNavigate={navigateTo} />
+          <div className="col-start-3 justify-self-end flex items-center -mr-3">
+            <button type="button" className="lexora-icon-button" onClick={() => setIsCommandPaletteOpen(true)} aria-label="Open shortcuts (Ctrl+K)"><Search className="w-[1.15rem] h-[1.15rem]" strokeWidth={1.75} aria-hidden="true" /></button>
+            <button type="button" className="lexora-icon-button" onClick={toggleTheme} aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}>{isDark ? <Sun className="w-[1.15rem] h-[1.15rem]" strokeWidth={1.75} aria-hidden="true" /> : <Moon className="w-[1.15rem] h-[1.15rem]" strokeWidth={1.75} aria-hidden="true" />}</button>
+            <button type="button" className="lexora-icon-button lexora-menu-toggle" onClick={() => setMobileMenuOpen((open) => !open)} aria-expanded={mobileMenuOpen} aria-controls="mobile-nav" aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}>{mobileMenuOpen ? <X className="w-5 h-5" strokeWidth={1.75} /> : <Menu className="w-5 h-5" strokeWidth={1.75} />}</button>
           </div>
         </div>
-        <ScrollProgressLine />
+        {mobileMenuOpen && (
+          <nav id="mobile-nav" aria-label="Mobile navigation" className="lexora-mobile-nav" data-lenis-prevent>
+            {MOBILE_ITEMS.map((item, i) => (
+              <button key={item.id} type="button" style={{ '--i': i }} onClick={() => navigateTo(item.id)} aria-current={currentView === item.id ? 'page' : undefined}>{item.label}</button>
+            ))}
+          </nav>
+        )}
       </header>
-      {mobileMenuOpen && <nav id="mobile-nav-drawer" aria-label="Mobile navigation" className="lg:hidden p-4 grid grid-cols-2 gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]">{navItems.map(item => <button key={item.id} onClick={() => navigateTo(item.id)} className="lexora-nav-link" aria-current={currentView === item.id ? 'page' : undefined}>{item.label}</button>)}</nav>}
       <main id="main-content" tabIndex={-1} ref={mainRef} className="flex-1 min-w-0">
         <Suspense fallback={<div role="status" className="p-12 text-center">Opening page…</div>}>
-          {currentView === 'overview' && <HeroConsole onSelectQuery={handleSelectQueryFromHero} onNavigateToView={navigateTo} onOpenCommandPalette={() => setIsCommandPaletteOpen(true)} activeDocCount={docCount} />}
+          {currentView === 'overview' && <HeroConsole onSelectQuery={handleSelectQueryFromHero} onNavigateToView={navigateTo} activeDocCount={docCount} />}
           {currentView === 'assistant' && <AssistantView selectedScenarioQuery={selectedScenarioQuery} onClearSelectedQuery={() => setSelectedScenarioQuery('')} />}
-          {currentView === 'performance' && <PerformanceSection onSelectCategory={() => navigateTo('assistant')} />}
+          {currentView === 'performance' && <PerformanceSection onAsk={() => navigateTo('assistant')} />}
           {currentView === 'knowledge' && <KnowledgeBaseView onCorpusUpdated={handleCorpusUpdated} />}
           {currentView === 'privacy' && <PrivacyPolicyView />}
           {currentView === 'terms' && <TermsView />}
         </Suspense>
       </main>
       <footer className="lexora-footer">
-        <div className="flex flex-wrap items-center justify-between gap-6"><div><span className="font-serif text-2xl">Lexora</span><p className="text-sm text-[var(--text-muted)] mt-1">A clearer place to begin.</p></div><nav aria-label="Footer navigation" className="flex flex-wrap gap-2">{navItems.filter(item => ['knowledge','privacy','terms'].includes(item.id)).map(item => <button key={item.id} onClick={() => navigateTo(item.id)} className="lexora-nav-link">{item.label}</button>)}<button className="lexora-nav-link" onClick={() => setIsDomainModalOpen(true)} aria-label={`Configure domain (${currentDomain})`}>Domain settings</button></nav></div>
-        <p className="text-xs text-[var(--text-muted)] mt-7 pt-5 border-t border-[var(--border-subtle)]">Lexora provides automated guidance based on retrieved legal documents. It does not provide legal representation. Review important decisions with a qualified professional.</p>
+        <div className="lexora-wrap">
+          <div className="flex flex-col md:flex-row md:items-start justify-between gap-8">
+            <p className="text-sm text-[var(--text-muted)] max-w-[34rem]">Lexora gives automated guidance based on the legal documents it retrieves. It does not provide legal representation. Review important decisions with a qualified professional.</p>
+            <nav aria-label="Footer navigation" className="flex flex-wrap gap-x-7">
+              {FOOTER_ITEMS.map((item) => <button key={item.id} type="button" onClick={() => navigateTo(item.id)} className="lexora-nav-link">{item.label}</button>)}
+              <button type="button" className="lexora-nav-link" onClick={() => setIsDomainModalOpen(true)} aria-label={`Domain settings (${currentDomain})`}>Domain settings</button>
+            </nav>
+          </div>
+        </div>
       </footer>
       <DomainSettingsModal isOpen={isDomainModalOpen} onClose={() => setIsDomainModalOpen(false)} currentDomain={currentDomain} onSaveDomain={handleSaveDomain} />
       <CommandPalette isOpen={isCommandPaletteOpen} onOpen={() => setIsCommandPaletteOpen(true)} onClose={() => setIsCommandPaletteOpen(false)} onSelectScenario={handleSelectQueryFromHero} onNavigate={navigateTo} />

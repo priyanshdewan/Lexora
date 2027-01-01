@@ -3,6 +3,21 @@ import { SYSTEM_PROMPT } from './systemPrompt.js';
 
 const STORAGE_KEY_DOCS = 'legal_rag_custom_documents';
 
+// Words that appear in almost any question or section, so matching them says nothing about the law that applies.
+const COMMON_WORDS = new Set((
+  'the and for are was were has have had not but nor with within without from into onto upon over under about after before ' +
+  'between during until while this that these those there here they them their his her hers him she its our ours you your yours ' +
+  'who whom whose which what when where why how can could may might must shall should will would does did done doing been being ' +
+  'any all each every some such only also than then too very just more most much many other another same own per via out off ' +
+  'get got need want ago ' +
+  // Common to nearly every law: time, money and the words for law itself
+  'day days week weeks month months year years inr 000 act law legal section'
+).split(' '));
+
+// A section needs at least one word from its act's title or everyday words (4 points), or two whole words
+// from its text (2 points each). Anything weaker is a stray match, and no answer is better than the wrong act.
+const MIN_MATCH = 4;
+
 export class LegalRAGEngine {
   constructor() {
     this.corpus = [...INITIAL_CORPUS];
@@ -60,11 +75,13 @@ export class LegalRAGEngine {
     const queryTokens = query.toLowerCase()
       .replace(/[^a-z0-9\s]/g, ' ')
       .split(/\s+/)
-      .filter(t => t.length > 2);
+      .filter(t => t.length > 2 && !COMMON_WORDS.has(t));
 
     const scoredChunks = [];
 
     this.corpus.forEach(doc => {
+      // Sources people add themselves have no keywords.
+      const topicWords = new Set([...doc.title.toLowerCase().split(/[^a-z0-9]+/), ...(doc.keywords || [])]);
       doc.sections.forEach(sec => {
         const textToSearch = `${doc.title} ${sec.title} ${sec.content} ${sec.sectionNumber} ${sec.clause} ${sec.portal || ''} ${sec.deadlines || ''}`.toLowerCase();
         
@@ -73,7 +90,9 @@ export class LegalRAGEngine {
 
         queryTokens.forEach(token => {
           const regex = new RegExp('\\b' + token + '\\b', 'i');
-          if (regex.test(textToSearch)) {
+          if (topicWords.has(token)) {
+            matchCount += 4; // the act's title and everyday words say best what it covers
+          } else if (regex.test(textToSearch)) {
             matchCount += 2;
           } else if (textToSearch.includes(token)) {
             matchCount += 1;
@@ -97,7 +116,7 @@ export class LegalRAGEngine {
 
         const score = (matchCount + exactPhraseBonus) * tierWeight;
 
-        if (score > 0) {
+        if (matchCount + exactPhraseBonus >= MIN_MATCH) {
           scoredChunks.push({
             score,
             documentId: doc.id,

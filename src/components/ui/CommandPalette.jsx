@@ -32,7 +32,7 @@ export const CommandPalette = ({ isOpen, onOpen, onClose, onSelectScenario, onNa
     () => [
       {
         id: 'sc-consumer',
-        title: 'Run Consumer Dispute Analysis',
+        title: 'A purchase went wrong',
         subtitle: 'Defective laptop, 15-day notice under CPA 2019 Section 35',
         category: 'Verified Scenarios',
         icon: Scale,
@@ -45,7 +45,7 @@ export const CommandPalette = ({ isOpen, onOpen, onClose, onSelectScenario, onNa
       },
       {
         id: 'sc-cheque',
-        title: 'Run Cheque Dishonour Analysis (S.138)',
+        title: 'A cheque has bounced',
         subtitle: 'Section 138 statutory demand notice and 30-day complaint window',
         category: 'Verified Scenarios',
         icon: Scale,
@@ -58,7 +58,7 @@ export const CommandPalette = ({ isOpen, onOpen, onClose, onSelectScenario, onNa
       },
       {
         id: 'sc-tenancy',
-        title: 'Run Commercial Lease Termination (S.106)',
+        title: 'A tenant has stopped paying',
         subtitle: 'Eviction notice, rent arrears, and Transfer of Property Act',
         category: 'Verified Scenarios',
         icon: Scale,
@@ -71,7 +71,7 @@ export const CommandPalette = ({ isOpen, onOpen, onClose, onSelectScenario, onNa
       },
       {
         id: 'sc-trademark',
-        title: 'Run Trademark Opposition Procedure',
+        title: 'A trademark needs protecting',
         subtitle: 'Form TM-A & Form TM-O timelines under Trade Marks Act 1999',
         category: 'Verified Scenarios',
         icon: Scale,
@@ -84,8 +84,8 @@ export const CommandPalette = ({ isOpen, onOpen, onClose, onSelectScenario, onNa
       },
       {
         id: 'nav-assistant',
-        title: 'Open Agent Workspace & Dossier Pane',
-        subtitle: 'Interactive procedural consultation workspace',
+        title: 'Ask Lexora',
+        subtitle: 'Describe your situation and get guidance',
         category: 'Navigation',
         icon: MessageSquare,
         onRun: () => {
@@ -95,8 +95,8 @@ export const CommandPalette = ({ isOpen, onOpen, onClose, onSelectScenario, onNa
       },
       {
         id: 'nav-performance',
-        title: 'Inspect Architecture & Telemetry',
-        subtitle: 'Latency matrix, 6-tier precedence, and grounding modules',
+        title: 'How it works',
+        subtitle: 'How an answer is put together, and which sources come first',
         category: 'Navigation',
         icon: Cpu,
         onRun: () => {
@@ -106,8 +106,8 @@ export const CommandPalette = ({ isOpen, onOpen, onClose, onSelectScenario, onNa
       },
       {
         id: 'nav-corpus',
-        title: 'Explore Statutory Corpus Repository',
-        subtitle: `Browse ${docCount} indexed statutory acts and section chunks`,
+        title: 'Legal sources',
+        subtitle: `Browse the ${docCount} acts and rules Lexora reads`,
         category: 'Navigation',
         icon: Database,
         onRun: () => {
@@ -117,8 +117,8 @@ export const CommandPalette = ({ isOpen, onOpen, onClose, onSelectScenario, onNa
       },
       {
         id: 'theme-toggle',
-        title: isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode',
-        subtitle: 'Toggle application color scheme',
+        title: isDark ? 'Switch to light mode' : 'Switch to dark mode',
+        subtitle: 'Change the colour theme',
         category: 'Preferences',
         icon: isDark ? Sun : Moon,
         onRun: () => {
@@ -196,7 +196,7 @@ export const CommandPalette = ({ isOpen, onOpen, onClose, onSelectScenario, onNa
   return (
     <div
       data-lenis-prevent
-      className="fixed inset-0 z-[var(--z-modal)] flex items-start justify-center pt-16 sm:pt-20 p-4 bg-slate-950/70 backdrop-blur-xs"
+      className="fixed inset-0 z-[var(--z-modal)] flex items-start justify-center pt-16 sm:pt-20 p-4 bg-[rgba(5,20,16,.55)] backdrop-blur-sm"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -211,7 +211,7 @@ export const CommandPalette = ({ isOpen, onOpen, onClose, onSelectScenario, onNa
         style={{ boxShadow: 'var(--shadow-elevated)' }}
       >
         {/* Search Input Header */}
-        <div className="p-3.5 border-b border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] flex items-center gap-3">
+        <div className="px-4 py-2 border-b border-[var(--border-subtle)] flex items-center gap-3">
           <Search className="w-4 h-4 text-[var(--accent-primary)] shrink-0" aria-hidden="true" />
           <input
             ref={inputRef}
@@ -231,9 +231,9 @@ export const CommandPalette = ({ isOpen, onOpen, onClose, onSelectScenario, onNa
             type="button"
             onClick={onClose}
             aria-label="Close shortcuts"
-            className="min-h-11 px-3 text-xs font-mono rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+            className="min-h-11 px-3 text-sm rounded-full text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
           >
-            ESC
+            Close
           </button>
         </div>
 
@@ -241,7 +241,7 @@ export const CommandPalette = ({ isOpen, onOpen, onClose, onSelectScenario, onNa
         <div id="lexora-shortcut-results" role="listbox" aria-label="Available commands" className="flex-1 overflow-y-auto p-2 space-y-1">
           {filteredActions.length === 0 ? (
             <div className="p-8 text-center text-xs text-[var(--text-muted)] font-mono">
-              No matching legal procedures or commands found.
+              Nothing matches. Try “cheque”, “tenant” or “sources”.
             </div>
           ) : (
             filteredActions.map((action, idx) => {
@@ -258,7 +258,7 @@ export const CommandPalette = ({ isOpen, onOpen, onClose, onSelectScenario, onNa
                   onMouseEnter={() => setSelectedIndex(idx)}
                   className={`w-full text-left p-2.5 rounded-lg flex items-center justify-between gap-2 cursor-pointer transition-colors border ${
                     isSelected
-                      ? 'bg-[var(--accent-soft)] border-[var(--accent-primary)]/40 text-[var(--text-primary)]'
+                      ? 'bg-[var(--accent-soft)] border-transparent text-[var(--text-primary)]'
                       : 'border-transparent hover:bg-[var(--bg-surface-subtle)]'
                   }`}
                 >
@@ -266,22 +266,19 @@ export const CommandPalette = ({ isOpen, onOpen, onClose, onSelectScenario, onNa
                     <div
                       className={`w-8 h-8 rounded-md border flex items-center justify-center shrink-0 ${
                         isSelected
-                          ? 'bg-blue-700 dark:bg-blue-600 text-white border-blue-800 dark:border-blue-500'
+                          ? 'bg-[var(--accent-primary)] text-[var(--accent-contrast)] border-transparent'
                           : 'bg-[var(--bg-surface-subtle)] border-[var(--border-subtle)] text-[var(--text-secondary)]'
                       }`}
                     >
                       <Icon className="w-4 h-4" aria-hidden="true" />
                     </div>
                     <div className="min-w-0">
-                      <div className="font-semibold text-xs tracking-tight truncate">{action.title}</div>
+                      <div className="font-medium text-sm truncate">{action.title}</div>
                       <div className="text-xs text-[var(--text-muted)] truncate">{action.subtitle}</div>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-2 shrink-0 pl-2">
-                    <span className="text-[11px] font-mono px-1.5 py-0.5 rounded border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] text-[var(--text-muted)]">
-                      {action.category}
-                    </span>
                     {isSelected && (
                       <ArrowRight className="w-3.5 h-3.5 text-[var(--accent-primary)] shrink-0" aria-hidden="true" />
                     )}
@@ -293,7 +290,7 @@ export const CommandPalette = ({ isOpen, onOpen, onClose, onSelectScenario, onNa
         </div>
 
         {/* Footer Hints */}
-        <div className="px-3.5 py-2.5 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] text-[11px] font-mono flex items-center justify-between text-[var(--text-muted)]">
+        <div className="px-3.5 py-2.5 border-t border-[var(--border-subtle)] text-xs flex items-center justify-between text-[var(--text-muted)]">
           <div className="flex items-center gap-3">
             <span>↑↓ to navigate</span>
             <span>↵ to select</span>

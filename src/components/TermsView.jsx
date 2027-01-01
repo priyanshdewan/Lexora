@@ -1,79 +1,69 @@
 import React from 'react';
-import { FileCheck, AlertTriangle } from 'lucide-react';
-import { Badge, Card } from './ui/Card.jsx';
+import { AlertTriangle } from 'lucide-react';
+import { Card } from './ui/Card.jsx';
 
 export const TermsView = () => {
   return (
-    <article className="lexora-reading max-w-3xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-8 text-[var(--text-primary)]">
-      <header className="border-b border-[var(--border-subtle)] pb-6 space-y-3">
-        <Badge variant="accent" className="px-3 py-1 tracking-wide uppercase">
-          <FileCheck className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>Statutory Terms of Use & Legal Disclaimers</span>
-        </Badge>
-
-        <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight font-sans">
-          Terms of Service &{' '}
-          <span className="bg-gradient-to-r from-blue-700 via-blue-600 to-cyan-600 dark:from-blue-400 dark:via-cyan-400 dark:to-emerald-300 bg-clip-text text-transparent">
-            Legal Notice
-          </span>
-        </h1>
+    <article className="lexora-reading max-w-3xl mx-auto px-4 sm:px-6 py-16 sm:py-24 space-y-12 text-[var(--text-primary)]">
+      <header className="border-b border-[var(--border-subtle)] pb-10 space-y-6">
+        <h1 className="lexora-display">Terms of Service & Legal Notice</h1>
 
         <p className="text-xs sm:text-sm text-[var(--text-muted)]">
           Last Revised: September 15, 2026. Binding terms governing automated procedural retrieval, source citations, and informational non-liability.
         </p>
       </header>
 
-      <Card className="border-l-4 border-l-amber-600 border-[var(--status-warning-border)] bg-[var(--status-warning-bg)] p-4 space-y-2">
+      <Card className="border-[var(--status-warning-border)] bg-[var(--status-warning-bg)] p-4 space-y-2">
         <div className="flex items-center gap-2 font-semibold text-sm text-[var(--status-warning)]">
           <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>Statutory Disclaimer: Informational Guidance Only</span>
         </div>
-        <p className="text-xs sm:text-sm leading-relaxed text-[var(--text-secondary)]">
+        <p className="text-xs sm:leading-relaxed text-[var(--text-secondary)]">
           Lexora is an automated procedural guidance engine powered by Retrieval-Augmented Generation. It does not provide formal legal advice, representation, or advocacy. Use of this application does not create an attorney-client relationship under any jurisdiction.
         </p>
       </Card>
 
-      <section className="space-y-2.5">
-        <h2 className="text-lg font-semibold border-l-2 border-[var(--accent-primary)] pl-3">
+      <section className="space-y-4">
+        <h2 className="text-2xl font-medium">
           1. Acceptance of Terms
         </h2>
-        <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+        <p className="leading-relaxed text-[var(--text-secondary)]">
           By accessing or utilizing Lexora, you agree to be bound by these Terms and Conditions. If you do not agree with any provision herein, you must discontinue use of the software immediately.
         </p>
       </section>
 
-      <section className="space-y-2.5">
-        <h2 className="text-lg font-semibold border-l-2 border-[var(--accent-primary)] pl-3">
+      <section className="space-y-4">
+        <h2 className="text-2xl font-medium">
           2. Nature of Guidance and No Legal Representation
         </h2>
-        <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+        <p className="leading-relaxed text-[var(--text-secondary)]">
           The information, workflows, checklists, and document citations provided by this system are compiled for educational and procedural clarification purposes only. You must verify all dates, court fees, jurisdiction boundaries, and filing requirements directly with the competent court registry or statutory authority before initiating any legal action.
         </p>
       </section>
 
-      <section className="space-y-2.5">
-        <h2 className="text-lg font-semibold border-l-2 border-[var(--accent-primary)] pl-3">
+      <section className="space-y-4">
+        <h2 className="text-2xl font-medium">
           3. Source-Grounded Answering and RAG Boundaries
         </h2>
-        <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+        <p className="leading-relaxed text-[var(--text-secondary)]">
           The assistant bases its outputs strictly on the legal documents currently indexed in its database. When sufficient statutory provisions are not retrieved, the assistant will explicitly state that evidence is missing. The system does not guarantee that indexed documents reflect recent legislative amendments or judicial precedents.
         </p>
       </section>
 
-      <section className="space-y-2.5">
-        <h2 className="text-lg font-semibold border-l-2 border-[var(--accent-primary)] pl-3">
+      <section className="space-y-4">
+        <h2 className="text-2xl font-medium">
           4. Limitation of Liability
         </h2>
-        <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+        <p className="leading-relaxed text-[var(--text-secondary)]">
           Under no circumstances shall the operators, contributors, or software authors be liable for any direct, indirect, incidental, special, or consequential damages resulting from missed filing deadlines, application rejections, adverse court judgments, or statutory penalties arising from reliance upon guidance generated by this software.
         </p>
       </section>
 
-      <section className="space-y-2.5">
-        <h2 className="text-lg font-semibold border-l-2 border-[var(--accent-primary)] pl-3">
+      <section className="space-y-4">
+        <h2 className="text-2xl font-medium">
           5. Mandatory Verification with Qualified Counsel
         </h2>
-        <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+        <p className="leading-relaxed text-[var(--text-secondary)]">
           You are advised to engage a licensed attorney or legal practitioner admitted to practice before the competent bar or court whenever:
         </p>
         <ul className="list-disc list-inside text-sm space-y-1.5 pl-2 text-[var(--text-secondary)]">
@@ -84,16 +74,16 @@ export const TermsView = () => {
         </ul>
       </section>
 
-      <section className="space-y-2.5">
-        <h2 className="text-lg font-semibold border-l-2 border-[var(--accent-primary)] pl-3">
+      <section className="space-y-4">
+        <h2 className="text-2xl font-medium">
           6. Amendments and Governing Principles
         </h2>
-        <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+        <p className="leading-relaxed text-[var(--text-secondary)]">
           These Terms may be revised periodically to incorporate updated statutory rules or regulatory instructions. Continuous use of this application constitutes acceptance of modified terms.
         </p>
       </section>
 
-      <footer className="pt-6 border-t border-[var(--border-subtle)] flex items-center justify-between text-xs font-mono text-[var(--text-muted)]">
+      <footer className="pt-6 border-t border-[var(--border-subtle)] flex items-center justify-between text-xs text-[var(--text-muted)]">
         <span>Verified Document Version: TC-2026.09</span>
         <span>Status: Legally Binding</span>
       </footer>

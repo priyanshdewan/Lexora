@@ -14,7 +14,6 @@ export const Modal = ({
   titleId,
   title,
   subtitle,
-  icon: Icon,
   badge,
   maxWidthClass = 'max-w-lg',
   children
@@ -30,7 +29,7 @@ export const Modal = ({
 
     let animation;
     if (panelRef.current) {
-      animation = animatePanelEntrance(panelRef.current, { yOffset: 10, scaleFrom: 0.98, duration: 220 });
+      animation = animatePanelEntrance(panelRef.current, { yOffset: 10, scaleFrom: 0.98, duration: 420 });
       const firstFocusable = panelRef.current.querySelector(
         'input, select, textarea, button:not([disabled]), [tabindex]:not([tabindex="-1"])'
       );
@@ -57,7 +56,7 @@ export const Modal = ({
   return createPortal(
     <div
       data-lenis-prevent
-      className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center bg-slate-950/75 backdrop-blur-xs p-4"
+      className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center bg-[rgba(5,20,16,.55)] backdrop-blur-sm p-4"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -68,26 +67,21 @@ export const Modal = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={`w-full ${maxWidthClass} max-h-[calc(100dvh-2rem)] rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] overflow-hidden flex flex-col`}
+        className={`w-full ${maxWidthClass} max-h-[calc(100dvh-2rem)] rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] overflow-hidden flex flex-col`}
         style={{ boxShadow: 'var(--shadow-elevated)' }}
       >
         {title && (
-          <div className="px-5 py-3.5 border-b border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] flex items-center justify-between gap-3 shrink-0">
+          <div className="px-5 sm:px-6 pt-5 pb-1 flex items-center justify-between gap-3 shrink-0">
             <div className="flex items-center gap-3 min-w-0">
-              {Icon && (
-                <div className="w-9 h-9 rounded-md border border-blue-200 dark:border-blue-800 bg-blue-600 text-white dark:bg-blue-950/80 dark:text-blue-400 flex items-center justify-center shrink-0">
-                  <Icon className="w-4 h-4" aria-hidden="true" />
-                </div>
-              )}
               <div className="min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h2 id={titleId} className="text-sm sm:text-base font-bold tracking-tight truncate">
+                  <h2 id={titleId} className="text-xl font-medium">
                     {title}
                   </h2>
                   {badge}
                 </div>
                 {subtitle && (
-                  <p className="text-xs text-[var(--text-muted)] truncate mt-0.5">{subtitle}</p>
+                  <p className="text-sm text-[var(--text-muted)] mt-1">{subtitle}</p>
                 )}
               </div>
             </div>

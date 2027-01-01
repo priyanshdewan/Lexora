@@ -27,7 +27,7 @@ export const Tabs = ({ tabs, activeTab, onChange, ariaLabel = 'View tabs' }) => 
       ref={listRef}
       role="tablist"
       aria-label={ariaLabel}
-      className="flex items-center gap-1 overflow-x-auto no-scrollbar py-0.5"
+      className="flex items-center gap-6 overflow-x-auto [scrollbar-width:none]"
     >
       {tabs.map((tab, idx) => {
         const Icon = tab.icon;
@@ -43,22 +43,16 @@ export const Tabs = ({ tabs, activeTab, onChange, ariaLabel = 'View tabs' }) => 
             tabIndex={isActive ? 0 : -1}
             onClick={() => onChange(tab.id)}
             onKeyDown={(e) => handleKeyDown(e, idx)}
-            className={`inline-flex items-center gap-1.5 min-h-11 px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-all duration-150 cursor-pointer border ${
+            className={`relative inline-flex items-center gap-1.5 min-h-14 text-sm whitespace-nowrap cursor-pointer transition-colors focus-visible:outline-offset-[-3px] after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-[var(--tape)] after:origin-left after:transition-transform after:duration-500 after:ease-[var(--ease-out)] ${
               isActive
-                ? 'bg-blue-700 dark:bg-blue-600 text-white border-blue-800 dark:border-blue-500 font-semibold shadow-xs'
-                : 'bg-transparent text-[var(--text-secondary)] border-transparent hover:bg-[var(--bg-surface-subtle)] hover:text-[var(--text-primary)]'
+                ? 'text-[var(--text-primary)] font-medium after:scale-x-100'
+                : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] after:scale-x-0'
             }`}
           >
             {Icon && <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />}
             <span>{tab.label}</span>
             {tab.badge !== undefined && tab.badge !== null && (
-              <span
-                className={`text-[11px] font-mono px-1.5 py-0.2 rounded-sm ${
-                  isActive
-                    ? 'bg-blue-800/70 dark:bg-blue-700/80 text-white'
-                    : 'bg-[var(--bg-surface-subtle)] text-[var(--text-secondary)]'
-                }`}
-              >
+              <span className="text-xs tabular-nums text-[var(--text-muted)]">
                 {tab.badge}
               </span>
             )}

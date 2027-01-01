@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Globe, Check, Shield, Server } from 'lucide-react';
+import { Check, Shield, Server } from 'lucide-react';
 import { Modal } from './ui/Modal.jsx';
 import { Input } from './ui/FormControls.jsx';
 import { Badge, Card } from './ui/Card.jsx';
@@ -47,9 +47,7 @@ export const DomainSettingsModal = ({ isOpen, onClose, currentDomain, onSaveDoma
       onClose={onClose}
       titleId="domain-settings-modal-title"
       title="Custom Domain Configuration"
-      subtitle="DNS Hostname, SSL Termination & Internal Routing"
-      icon={Globe}
-      badge={<Badge variant="accent">Gateway</Badge>}
+      subtitle="The web address this copy of Lexora uses"
       maxWidthClass="max-w-lg"
     >
       <form onSubmit={handleSave} noValidate className="p-5 sm:p-6 space-y-5">
@@ -80,15 +78,15 @@ export const DomainSettingsModal = ({ isOpen, onClose, currentDomain, onSaveDoma
 
           <div className="grid grid-cols-3 gap-2 pt-0.5 text-[var(--text-muted)]">
             <div>
-              <span className="block text-[11px] uppercase">Record</span>
+              <span className="block text-xs">Record</span>
               <span className="font-semibold text-[var(--text-primary)]">CNAME</span>
             </div>
             <div>
-              <span className="block text-[11px] uppercase">Host</span>
+              <span className="block text-xs">Host</span>
               <span className="font-semibold text-[var(--text-primary)]">@ / legal</span>
             </div>
             <div>
-              <span className="block text-[11px] uppercase">Target</span>
+              <span className="block text-xs">Target</span>
               <span className="font-semibold text-[var(--text-primary)]">cname.internal.legal</span>
             </div>
           </div>

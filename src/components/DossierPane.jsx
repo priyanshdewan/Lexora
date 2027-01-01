@@ -1,31 +1,23 @@
 import React, { useState, useRef, useEffect } from 'react';
-import {
-  CheckSquare,
-  Square,
-  BookOpen,
-  Copy,
-  Check,
-  FileText,
-  Download,
-  Scale,
-  ArrowRight,
-  ShieldCheck,
-  ListChecks
-} from 'lucide-react';
+import { Copy, Check } from 'lucide-react';
 import { ResponseRenderer } from './ResponseRenderer.jsx';
 import { LegalNoticeDrafter } from './LegalNoticeDrafter.jsx';
 import { MagicButton } from './magic/index.js';
 import { Tabs } from './ui/Tabs.jsx';
-import { Badge, Card, DossierSkeleton } from './ui/Card.jsx';
+import { DossierSkeleton } from './ui/Card.jsx';
+import { ActionPlan, DocumentChecklist } from './DocumentChecklist.jsx';
+import { useLenisControls } from './smooth/LenisProvider.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { animatePanelEntrance } from '../utils/motion.js';
 
-export const DossierPane = ({ responseData, isLoading, onSelectScenario }) => {
+export const DossierPane = ({ responseData, isLoading }) => {
   const { showToast } = useToast();
   const [activeTab, setActiveTab] = useState('dossier');
   const [checkedDocs, setCheckedDocs] = useState({});
   const [copied, setCopied] = useState(false);
   const tabBodyRef = useRef(null);
+  const paneRef = useRef(null);
+  const { scrollTo } = useLenisControls();
 
   useEffect(() => {
     setCheckedDocs({});
@@ -34,7 +26,7 @@ export const DossierPane = ({ responseData, isLoading, onSelectScenario }) => {
 
   useEffect(() => {
     if (tabBodyRef.current) {
-      const animation = animatePanelEntrance(tabBodyRef.current, { yOffset: 6, scaleFrom: 1, duration: 220 });
+      const animation = animatePanelEntrance(tabBodyRef.current, { yOffset: 14, scaleFrom: 1, duration: 600 });
       return () => animation?.revert();
     }
   }, [activeTab]);
@@ -43,101 +35,14 @@ export const DossierPane = ({ responseData, isLoading, onSelectScenario }) => {
     return <DossierSkeleton />;
   }
 
-  if (!responseData) {
-    const starterPrompts = [
-      {
-        title: 'Consumer Product Defect (CPA 2019)',
-        detail: 'District Commission jurisdiction, e-Daakhil filing & 2-year limitation.',
-        query:
-          'What is the limitation period and procedure for filing a consumer complaint under Section 35 of the Consumer Protection Act 2019?'
-      },
-      {
-        title: 'Cheque Dishonour Notice (NI Act S.138)',
-        detail: 'Mandatory 30-day demand notice, 15-day cure window & complaint timeline.',
-        query:
-          'Received a bounced cheque of 4,50,000 INR. What is the statutory notice period and jurisdiction under Section 138 of Negotiable Instruments Act?'
-      },
-      {
-        title: 'Commercial Lease Termination (TPA S.106)',
-        detail: '15-day notice to quit, RPAD service rules & civil eviction procedure.',
-        query:
-          'How do I serve a lawful Section 106 notice to terminate a monthly commercial tenancy and seek possession under the Transfer of Property Act?'
-      }
-    ];
+  if (!responseData) return null;
 
-    return (
-      <Card className="h-full overflow-y-auto p-6 sm:p-8 flex flex-col justify-between gap-6">
-        <div className="space-y-6 max-w-2xl mx-auto w-full my-auto">
-          <div className="text-center space-y-3">
-            <div className="w-12 h-12 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface-subtle)] text-[var(--accent-primary)] flex items-center justify-center mx-auto">
-              <FileText className="w-6 h-6" aria-hidden="true" />
-            </div>
-            <div className="space-y-1.5">
-              <h2 className="text-lg font-bold tracking-tight text-[var(--text-primary)]">
-                A clearer next step starts here
-              </h2>
-              <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
-                Describe your situation to see practical steps, supporting sources, a document checklist, and an editable notice draft.
-              </p>
-            </div>
-          </div>
-
-          {/* What you receive */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-            <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] p-3.5 space-y-1">
-              <ListChecks className="w-4 h-4 text-[var(--accent-primary)]" aria-hidden="true" />
-              <div className="font-semibold text-[var(--text-primary)]">10-Step Protocol</div>
-              <p className="text-[var(--text-muted)] leading-relaxed">
-                Filing registries, statutory fees, and limitation deadlines.
-              </p>
-            </div>
-            <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] p-3.5 space-y-1">
-              <ShieldCheck className="w-4 h-4 text-[var(--status-success)]" aria-hidden="true" />
-              <div className="font-semibold text-[var(--text-primary)]">Source Grounding</div>
-              <p className="text-[var(--text-muted)] leading-relaxed">
-                Exact Act, section, clause, and page citations from corpus.
-              </p>
-            </div>
-            <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] p-3.5 space-y-1">
-              <Scale className="w-4 h-4 text-[var(--status-warning)]" aria-hidden="true" />
-              <div className="font-semibold text-[var(--text-primary)]">Pleading Drafter</div>
-              <p className="text-[var(--text-muted)] leading-relaxed">
-                Customizable A4 demand notice ready for print or PDF export.
-              </p>
-            </div>
-          </div>
-
-          {/* Starter Prompts */}
-          <div className="space-y-2">
-            <span className="text-[11px] font-mono uppercase tracking-wider text-[var(--text-muted)] block">
-              Quick-Start Statutory Prompts
-            </span>
-            <div className="space-y-2">
-              {starterPrompts.map((item, i) => (
-                <button
-                  key={i}
-                  type="button"
-                  onClick={() => onSelectScenario?.(item.query)}
-                  className="w-full text-left p-3.5 rounded-lg border border-[var(--border-subtle)] hover:border-[var(--accent-primary)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-subtle)] transition-all flex items-center justify-between gap-3 cursor-pointer group"
-                >
-                  <div className="space-y-0.5 min-w-0">
-                    <div className="text-xs font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] transition-colors">
-                      {item.title}
-                    </div>
-                    <div className="text-xs text-[var(--text-muted)] truncate">{item.detail}</div>
-                  </div>
-                  <ArrowRight
-                    className="w-4 h-4 text-[var(--text-muted)] group-hover:text-[var(--accent-primary)] group-hover:translate-x-0.5 transition-all shrink-0"
-                    aria-hidden="true"
-                  />
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      </Card>
-    );
-  }
+  // Tabs stay in view while reading, so start each newly opened tab from its top.
+  const openTab = (id) => {
+    setActiveTab(id);
+    const top = paneRef.current?.getBoundingClientRect().top ?? 0;
+    if (top < 0) scrollTo(paneRef.current, { offset: -72, immediate: true });
+  };
 
   const toggleDoc = (idx) => {
     setCheckedDocs((prev) => ({
@@ -156,7 +61,7 @@ export const DossierPane = ({ responseData, isLoading, onSelectScenario }) => {
     text += `2. APPLICABLE LEGAL PROCESS:\n${responseData.applicableProcess}\n\n`;
     text += '3. CHRONOLOGICAL PROCEDURE:\n';
     responseData.procedureSteps?.forEach((s) => {
-      text += `[Step ${s.stepNumber}] ${s.action}\n- Action: ${s.whatYouNeedToDo}\n- Purpose: ${s.whyRequired}\n- Where to submit: ${s.whereToSubmit}\n- Fee: ${s.fees}\n- Deadline: ${s.deadline}\n- Source: ${s.source}\n\n`;
+      text += `[Step ${s.stepNumber}] ${s.action}\n- Action: ${s.whatYouNeedToDo}\n- Purpose: ${s.whyRequired}\n- Documents: ${s.documentsRequired}\n- Where to submit: ${s.whereToSubmit}\n- Fee: ${s.fees}\n- Deadline: ${s.deadline}\n- Next: ${s.expectedNextStep}\n- Source: ${s.source}\n\n`;
     });
     text += '4. DOCUMENT CHECKLIST:\n';
     responseData.documentChecklist?.forEach((d) => {
@@ -180,259 +85,114 @@ export const DossierPane = ({ responseData, isLoading, onSelectScenario }) => {
       setCopied(true);
       showToast({
         variant: 'success',
-        title: 'Memorandum Copied',
-        message: 'Full 10-section procedural dossier copied to clipboard.'
+        title: 'Report copied',
+        message: 'The full report is on your clipboard.'
       });
       setTimeout(() => setCopied(false), 2000);
     } catch {
       showToast({
         variant: 'error',
-        title: 'Clipboard Unavailable',
-        message: 'Could not copy automatically. Switch to Plain Memo to copy manually.'
+        title: 'Could not copy',
+        message: 'Open Plain text and copy it from there.'
       });
     }
   };
 
+  const readiness = checklistCount > 0 ? Math.round((checkedCount / checklistCount) * 100) : 0;
+
   const dossierTabs = [
-    { id: 'dossier', label: '10-Step Dossier', icon: FileText },
-    { id: 'notice', label: 'Draft Notice', icon: Scale },
-    {
-      id: 'checklist',
-      label: 'Checklist',
-      icon: CheckSquare,
-      badge: checklistCount > 0 ? `${checkedCount}/${checklistCount}` : null
-    },
-    {
-      id: 'statutes',
-      label: 'Sources',
-      icon: BookOpen,
-      badge: responseData.sources ? responseData.sources.length : 0
-    },
-    { id: 'export', label: 'Plain Memo', icon: Download }
+    { id: 'dossier', label: 'Guidance' },
+    { id: 'notice', label: 'Draft notice' },
+    { id: 'checklist', label: 'Checklist', badge: checklistCount > 0 ? `${checkedCount}/${checklistCount}` : null },
+    { id: 'statutes', label: 'Sources', badge: responseData.sources ? responseData.sources.length : 0 },
+    { id: 'export', label: 'Plain text' }
   ];
 
   return (
-    <Card className="flex flex-col h-full overflow-hidden">
-      {/* Dossier Tabs Bar */}
-      <div className="border-b border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
+    <div ref={paneRef}>
+      <div className="guidance-tabs" data-noprint="true">
         <div className="min-w-0 flex-1">
-          <Tabs
-            tabs={dossierTabs}
-            activeTab={activeTab}
-            onChange={setActiveTab}
-            ariaLabel="Dossier sections"
-          />
+          <Tabs tabs={dossierTabs} activeTab={activeTab} onChange={openTab} ariaLabel="Guidance sections" />
         </div>
-
-        <MagicButton
-          variant="secondary"
-          size="sm"
-          icon={copied ? Check : Copy}
-          onClick={handleCopyMemo}
-          className="shrink-0"
-        >
-          {copied ? 'Copied' : 'Copy Report'}
+        <MagicButton variant="secondary" size="sm" icon={copied ? Check : Copy} onClick={handleCopyMemo} className="shrink-0" aria-label={copied ? 'Report copied' : 'Copy report'}>
+          <span className="hidden sm:inline">{copied ? 'Copied' : 'Copy report'}</span>
         </MagicButton>
       </div>
 
-      {/* Active Tab Panel */}
       <div
         ref={tabBodyRef}
         role="tabpanel"
         id={`tabpanel-${activeTab}`}
         aria-labelledby={`tab-${activeTab}`}
-        data-lenis-prevent tabIndex={0} className="lexora-reading flex-1 overflow-y-auto p-5 sm:p-7"
+        tabIndex={0}
+        className="lexora-reading pt-8"
       >
         {activeTab === 'dossier' && (
           <ResponseRenderer
             responseData={responseData}
-            onOpenNoticeDraft={() => setActiveTab('notice')}
+            onOpenNoticeDraft={() => openTab('notice')}
+            checkedDocs={checkedDocs}
+            onToggleDoc={toggleDoc}
           />
         )}
 
         {activeTab === 'notice' && <LegalNoticeDrafter responseData={responseData} />}
 
         {activeTab === 'checklist' && (
-          <div className="space-y-6">
-            {/* Readiness Progress */}
-            <Card className="p-4 space-y-2.5 bg-[var(--bg-surface-subtle)]">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-[var(--text-primary)]">
-                  Document Readiness Score
-                </span>
-                <span className="font-mono text-[var(--status-success)] font-bold">
-                  {checklistCount > 0 ? Math.round((checkedCount / checklistCount) * 100) : 0}% Complete
-                </span>
+          <div className="space-y-12">
+            <div>
+              <div className="flex items-baseline justify-between gap-4 mb-4">
+                <h3 className="text-2xl font-medium">Papers to gather</h3>
+                <span className="text-[var(--text-muted)] tabular-nums">{checkedCount} of {checklistCount} ready</span>
               </div>
-              <div
-                role="progressbar"
-                aria-valuenow={checklistCount > 0 ? Math.round((checkedCount / checklistCount) * 100) : 0}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                className="w-full h-2 rounded-sm overflow-hidden bg-[var(--border-subtle)]"
-              >
-                <div
-                  className="bg-emerald-600 dark:bg-emerald-500 h-full transition-all duration-300"
-                  style={{ width: `${checklistCount > 0 ? (checkedCount / checklistCount) * 100 : 0}%` }}
-                />
+              <div role="progressbar" aria-label="Papers ready" aria-valuenow={readiness} aria-valuemin={0} aria-valuemax={100} className="h-0.5 bg-[var(--border-subtle)] mb-4">
+                <div className="h-full bg-[var(--accent-primary)] origin-left transition-transform duration-700 ease-[var(--ease-out)]" style={{ transform: `scaleX(${readiness / 100})` }} />
               </div>
-              <p className="text-xs text-[var(--text-muted)]">
-                Check off documents as they are collated, certified, or notarized.
-              </p>
-            </Card>
-
-            {/* Accessible Document Checklist */}
-            <div className="space-y-2.5">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                Required Statutory Documents
-              </h3>
-              {responseData.documentChecklist?.map((doc, idx) => {
-                const isChecked = !!checkedDocs[idx];
-                return (
-                  <button
-                    key={idx}
-                    type="button"
-                    aria-pressed={isChecked}
-                    onClick={() => toggleDoc(idx)}
-                    className={`w-full text-left cursor-pointer border rounded-lg p-3.5 transition-colors flex items-start gap-3 ${
-                      isChecked
-                        ? 'bg-[var(--status-success-bg)] border-[var(--status-success-border)]'
-                        : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] hover:border-[var(--border-strong)]'
-                    }`}
-                  >
-                    <span className="mt-0.5 shrink-0" aria-hidden="true">
-                      {isChecked ? (
-                        <CheckSquare className="w-4 h-4 text-[var(--status-success)]" />
-                      ) : (
-                        <Square className="w-4 h-4 text-[var(--text-muted)]" />
-                      )}
-                    </span>
-                    <div className="flex-1 text-xs space-y-1 min-w-0">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span
-                          className={`font-semibold ${
-                            isChecked
-                              ? 'line-through text-[var(--text-muted)]'
-                              : 'text-[var(--text-primary)]'
-                          }`}
-                        >
-                          {doc.name}
-                        </span>
-                        <Badge variant="neutral">{doc.requiredType}</Badge>
-                      </div>
-                      <p className="text-xs text-[var(--text-secondary)]">
-                        <strong>Purpose:</strong> {doc.why}
-                      </p>
-                      <p className="text-xs text-[var(--text-muted)]">
-                        <strong>Submit To:</strong> {doc.submitTo}
-                      </p>
-                    </div>
-                  </button>
-                );
-              })}
+              <DocumentChecklist documents={responseData.documentChecklist} checked={checkedDocs} onToggle={toggleDoc} />
             </div>
-
-            {/* Chronological Action Plan */}
-            <div className="space-y-3 pt-4 border-t border-[var(--border-subtle)]">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                Chronological Execution Plan
-              </h3>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-                {[
-                  { title: 'Today', items: responseData.actionPlan?.today },
-                  { title: 'After Submission', items: responseData.actionPlan?.afterSubmission },
-                  { title: 'Before Deadline', items: responseData.actionPlan?.beforeDeadline }
-                ].map((group) => (
-                  <Card key={group.title} className="p-3.5 space-y-2 bg-[var(--bg-surface-subtle)]">
-                    <span className="font-semibold text-xs block border-b border-[var(--border-subtle)] pb-1.5 text-[var(--text-primary)]">
-                      {group.title}
-                    </span>
-                    <ul className="space-y-1.5 list-disc list-inside text-[var(--text-secondary)]">
-                      {group.items?.map((t, i) => (
-                        <li key={i} className="leading-relaxed">
-                          {t}
-                        </li>
-                      ))}
-                    </ul>
-                  </Card>
-                ))}
-              </div>
+            <div>
+              <h3 className="text-2xl font-medium mb-6">What to do and when</h3>
+              <ActionPlan plan={responseData.actionPlan} />
             </div>
           </div>
         )}
 
         {activeTab === 'statutes' && (
-          <div className="space-y-4">
-            <Card className="p-3.5 text-xs text-[var(--text-secondary)] bg-[var(--bg-surface-subtle)]">
-              Retrieved statutory chunks prioritizing: Tier 1 Statutes &gt; Tier 2 Rules &gt; Tier 3 Notifications &gt; Tier 4 Guidelines.
-            </Card>
-
-            <div className="space-y-3">
-              {responseData.sources?.map((src, idx) => (
-                <Card key={idx} className="p-4 space-y-3 text-xs">
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
-                    <span className="font-semibold text-sm text-[var(--text-primary)]">
-                      {src.documentTitle}
-                    </span>
-                    <Badge variant="accent">Tier {src.tier} Priority</Badge>
-                  </div>
-
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs text-[var(--text-muted)]">
-                    <div>
-                      <strong className="text-[var(--text-secondary)]">Section:</strong> {src.sectionNumber}
-                    </div>
-                    <div>
-                      <strong className="text-[var(--text-secondary)]">Clause:</strong> {src.clause || 'General'}
-                    </div>
-                    <div>
-                      <strong className="text-[var(--text-secondary)]">Page:</strong> {src.pageNumber}
-                    </div>
-                    <div>
-                      <strong className="text-[var(--text-secondary)]">Authority:</strong> {src.authority}
-                    </div>
-                  </div>
-
-                  <blockquote className="border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] p-3 rounded-md leading-relaxed text-[var(--text-primary)]">
-                    "{src.content}"
-                  </blockquote>
-
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs pt-1">
-                    <span className="text-[var(--text-secondary)]">
-                      <strong>Fee:</strong> {src.fees}
-                    </span>
-                    <span className="text-[var(--status-warning)] font-medium">
-                      <strong>Deadline:</strong> {src.deadlines}
-                    </span>
-                  </div>
-                </Card>
-              ))}
-            </div>
+          <div>
+            <h3 className="text-2xl font-medium">Sources used</h3>
+            <p className="text-[var(--text-muted)] mt-2 mb-8">The strongest authority comes first.</p>
+            {responseData.sources?.map((src, idx) => (
+              <article key={idx} className="py-8 border-t border-[var(--border-subtle)] space-y-4">
+                <div>
+                  <h4 className="text-lg font-medium">{src.documentTitle}</h4>
+                  <p className="text-sm text-[var(--text-muted)]">
+                    {src.sectionNumber}, {src.clause || 'General'}, page {src.pageNumber}. Tier {src.tier}. {src.authority}
+                  </p>
+                </div>
+                <blockquote className="font-serif text-lg leading-relaxed">{src.content}</blockquote>
+                <dl className="grid sm:grid-cols-2 gap-4 text-sm">
+                  <div><dt className="text-[var(--text-muted)]">Fee</dt><dd>{src.fees}</dd></div>
+                  <div><dt className="text-[var(--text-muted)]">Deadline</dt><dd className="text-[var(--status-warning)]">{src.deadlines}</dd></div>
+                </dl>
+              </article>
+            ))}
           </div>
         )}
 
         {activeTab === 'export' && (
-          <div className="space-y-3">
-            <div className="flex items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
-              <span>Formatted Plain Text Memorandum</span>
-              <MagicButton
-                variant="secondary"
-                size="sm"
-                icon={copied ? Check : Copy}
-                onClick={handleCopyMemo}
-              >
-                {copied ? 'Copied' : 'Copy to Clipboard'}
-              </MagicButton>
-            </div>
+          <div>
+            <h3 className="text-2xl font-medium mb-6">Plain text report</h3>
             <textarea
               readOnly
-              aria-label="Plain text procedural memorandum"
-              rows={20}
-              className="w-full rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface-subtle)] p-4 text-xs font-mono leading-relaxed text-[var(--text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+              data-lenis-prevent
+              aria-label="Plain text report"
+              rows={22}
+              className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] p-5 text-sm leading-relaxed text-[var(--text-primary)]"
               value={buildPlainMemo()}
             />
           </div>
         )}
       </div>
-    </Card>
+    </div>
   );
 };

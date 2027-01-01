@@ -43,7 +43,7 @@ export const Tabs = ({ tabs, activeTab, onChange, ariaLabel = 'View tabs' }) => 
             tabIndex={isActive ? 0 : -1}
             onClick={() => onChange(tab.id)}
             onKeyDown={(e) => handleKeyDown(e, idx)}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap transition-all duration-150 cursor-pointer border ${
+            className={`inline-flex items-center gap-1.5 min-h-11 px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-all duration-150 cursor-pointer border ${
               isActive
                 ? 'bg-blue-700 dark:bg-blue-600 text-white border-blue-800 dark:border-blue-500 font-semibold shadow-xs'
                 : 'bg-transparent text-[var(--text-secondary)] border-transparent hover:bg-[var(--bg-surface-subtle)] hover:text-[var(--text-primary)]'

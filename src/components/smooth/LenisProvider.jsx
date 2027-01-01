@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useRef, useState, useCallback } from 'react';
 import Lenis from 'lenis';
+import 'lenis/dist/lenis.css';
 import { prefersReducedMotion } from '../../utils/motion.js';
 
 const LenisContext = createContext(null);
@@ -31,7 +32,8 @@ export const LenisProvider = ({ children }) => {
     }
 
     const lenis = new Lenis({
-      duration: 1.05,
+      duration: 0.85,
+      prevent: (node) => node.hasAttribute?.('data-lenis-prevent'),
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       orientation: 'vertical',
       gestureOrientation: 'vertical',
@@ -138,6 +140,7 @@ export const useLenisScroll = (callback) => {
 export const useLenisControls = () => {
   const ctx = useContext(LenisContext);
   return {
+    subscribeScroll: ctx?.subscribeScroll,
     scrollTo: ctx?.scrollTo || (() => {}),
     reducedMotion: ctx?.reducedMotion ?? false
   };

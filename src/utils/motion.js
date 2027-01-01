@@ -129,55 +129,25 @@ export const animatePulse = (target, options = {}) => {
  * Elements start ready and reveal cleanly once as they enter the viewport.
  */
 export const observeScrollReveal = (elements, options = {}) => {
-  if (typeof window === 'undefined' || !elements) return () => {};
-  const list = Array.from(elements).filter(Boolean);
-  if (list.length === 0) return () => {};
-
-  if (prefersReducedMotion() || typeof IntersectionObserver === 'undefined') {
-    list.forEach((el) => {
-      el.style.opacity = '1';
-      el.style.transform = 'none';
-    });
-    return () => {};
-  }
-
-  const {
-    threshold = 0.12,
-    staggerDelay = 55,
-    yOffset = 14,
-    duration = MOTION_TOKENS.durationBase
-  } = options;
-
-  const revealed = new WeakSet();
-  list.forEach((el) => {
-    el.style.opacity = '0';
-    el.style.transform = `translateY(${yOffset}px)`;
-  });
-
-  const observer = new IntersectionObserver(
-    (entries) => {
-      const entering = entries
-        .filter((entry) => entry.isIntersecting && !revealed.has(entry.target))
-        .map((entry) => entry.target);
-
-      if (entering.length > 0) {
-        entering.forEach((el) => {
-          revealed.add(el);
-          observer.unobserve(el);
-        });
-        animate(entering, {
-          opacity: [0, 1],
-          translateY: [yOffset, 0],
-          duration,
-          delay: stagger(staggerDelay),
-          ease: MOTION_TOKENS.easeOut
-        });
-      }
-    },
-    { threshold }
-  );
-
-  list.forEach((el) => observer.observe(el));
-
-  return () => observer.disconnect();
+  const list = Array.from(elements || []).filter(Boolean);
+  if (!list.length || prefersReducedMotion()) return () => {};
+  const pending = new Set(list);
+  const animations = [];
+  // Lenis supplies scroll updates; native events cover reduced-motion fallback.
+  const reveal = () => {
+    const entering = [...pending].filter(el => el.getBoundingClientRect().top < window.innerHeight * .95);
+    if (!entering.length) return;
+    entering.forEach(el => pending.delete(el));
+    animations.push(animateStaggeredEntrance(entering, { yOffset: options.yOffset || 8, staggerDelay: options.staggerDelay || 50 }));
+  };
+  const unsubscribe = options.subscribeScroll?.(reveal);
+  window.addEventListener('scroll', reveal, { passive: true });
+  window.addEventListener('resize', reveal);
+  reveal();
+  return () => {
+    unsubscribe?.();
+    window.removeEventListener('scroll', reveal);
+    window.removeEventListener('resize', reveal);
+    animations.forEach(animation => animation?.revert());
+  };
 };

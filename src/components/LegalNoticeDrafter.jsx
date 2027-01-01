@@ -236,7 +236,7 @@ Enrollment No: ${advocateBarCouncil}`;
             <h3 className="font-bold text-sm tracking-tight text-[var(--text-primary)]">
               Procedural Legal Notice & Pleading Drafter
             </h3>
-            <Badge variant="accent">Court-Ready Pleading</Badge>
+            <Badge variant="accent">Editable notice draft</Badge>
           </div>
           <p className="text-xs text-[var(--text-muted)]">
             Synthesized from statutory citations, party averments, and compliance timelines.

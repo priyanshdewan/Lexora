@@ -137,24 +137,24 @@ export const KnowledgeBaseView = ({ onCorpusUpdated }) => {
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8 text-[var(--text-primary)]">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-16 space-y-8 text-[var(--text-primary)]">
       {/* Header Banner */}
       <div className="flex flex-col md:flex-row md:items-end justify-between pb-6 border-b border-[var(--border-subtle)] gap-4">
         <div className="space-y-3">
           <Badge variant="accent" className="px-3 py-1 tracking-wide uppercase">
             <Database className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Primary Statute Store & Vector Index</span>
+            <span>Your reference library</span>
           </Badge>
 
           <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight font-sans">
-            Statutory{' '}
+            Explore{' '}
             <span className="bg-gradient-to-r from-blue-700 via-blue-600 to-cyan-600 dark:from-blue-400 dark:via-cyan-400 dark:to-emerald-300 bg-clip-text text-transparent">
-              Legal Corpus
+              legal sources
             </span>
           </h1>
 
           <p className="text-xs sm:text-sm max-w-xl leading-relaxed text-[var(--text-secondary)]">
-            Indexed primary Indian legal sources, sections, limitation periods, and statutory fee schedules used for deterministic RAG retrieval.
+            Browse the documents behind your guidance. Search by title, section, or keyword, or add a source of your own.
           </p>
         </div>
 
@@ -165,7 +165,7 @@ export const KnowledgeBaseView = ({ onCorpusUpdated }) => {
           onClick={() => setShowAddModal(true)}
           className="self-start md:self-auto"
         >
-          Add Custom Legal Document
+          Add a legal source
         </MagicButton>
       </div>
 
@@ -201,7 +201,7 @@ export const KnowledgeBaseView = ({ onCorpusUpdated }) => {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search indexed statutes, sections, keywords, or authorities..."
-            className="w-full rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] pl-9 pr-4 py-2 text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] transition-colors"
+            className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] pl-9 pr-4 py-3 text-base focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] transition-colors"
           />
         </div>
 

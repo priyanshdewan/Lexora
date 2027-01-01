@@ -1,7 +1,7 @@
 import React, { useId } from 'react';
 
 const baseFieldClasses =
-  'w-full rounded-md border bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] disabled:opacity-55 disabled:cursor-not-allowed';
+  'w-full rounded-xl border bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] disabled:opacity-55 disabled:cursor-not-allowed';
 
 /**
  * Accessible text/number/password input with label, helper text, and inline error state.
@@ -20,7 +20,7 @@ export const Input = React.forwardRef(({
   const fieldId = id || generatedId;
   const hintId = hint ? `${fieldId}-hint` : undefined;
   const errorId = error ? `${fieldId}-error` : undefined;
-  const describedBy = [errorId, hintId].filter(Boolean).join(' ') || undefined;
+  const describedBy = [errorId, !error && hintId].filter(Boolean).join(' ') || undefined;
 
   return (
     <div className={`space-y-1.5 ${containerClassName}`}>
@@ -39,7 +39,7 @@ export const Input = React.forwardRef(({
         required={required}
         aria-invalid={error ? 'true' : undefined}
         aria-describedby={describedBy}
-        className={`${baseFieldClasses} px-3 py-2 text-xs ${
+        className={`${baseFieldClasses} px-3.5 py-2.5 text-base min-h-11 ${
           error
             ? 'border-[var(--status-danger)] focus-visible:ring-[var(--status-danger)]'
             : 'border-[var(--border-strong)] hover:border-slate-400 dark:hover:border-slate-500'
@@ -79,7 +79,7 @@ export const Textarea = React.forwardRef(({
   const fieldId = id || generatedId;
   const hintId = hint ? `${fieldId}-hint` : undefined;
   const errorId = error ? `${fieldId}-error` : undefined;
-  const describedBy = [errorId, hintId].filter(Boolean).join(' ') || undefined;
+  const describedBy = [errorId, !error && hintId].filter(Boolean).join(' ') || undefined;
 
   return (
     <div className={`space-y-1.5 ${containerClassName}`}>
@@ -98,7 +98,7 @@ export const Textarea = React.forwardRef(({
         required={required}
         aria-invalid={error ? 'true' : undefined}
         aria-describedby={describedBy}
-        className={`${baseFieldClasses} px-3 py-2.5 text-xs leading-relaxed ${
+        className={`${baseFieldClasses} px-4 py-3 text-base leading-relaxed ${
           error
             ? 'border-[var(--status-danger)] focus-visible:ring-[var(--status-danger)]'
             : 'border-[var(--border-strong)] hover:border-slate-400 dark:hover:border-slate-500'
@@ -151,7 +151,7 @@ export const Select = React.forwardRef(({
         ref={ref}
         id={fieldId}
         required={required}
-        className={`${baseFieldClasses} px-3 py-2 text-xs border-[var(--border-strong)] hover:border-slate-400 dark:hover:border-slate-500 ${className}`}
+        className={`${baseFieldClasses} px-3.5 py-2.5 text-base min-h-11 border-[var(--border-strong)] hover:border-slate-400 dark:hover:border-slate-500 ${className}`}
         {...props}
       >
         {children}

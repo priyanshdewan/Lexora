@@ -81,8 +81,8 @@ export const AssistantView = ({ selectedScenarioQuery, onClearSelectedQuery }) =
       setActiveStepIndex(4);
       showToast({
         variant: 'success',
-        title: 'Procedural Dossier Ready',
-        message: '10-step statutory analysis verified against indexed sources.'
+        title: 'Your guidance is ready',
+        message: 'Review the steps, checklist, and supporting sources.'
       });
     } catch (err) {
       console.error('Agent execution failed', err);
@@ -142,9 +142,9 @@ export const AssistantView = ({ selectedScenarioQuery, onClearSelectedQuery }) =
   };
 
   return (
-    <div className="min-h-[calc(100dvh-6.5rem)] lg:h-[calc(100dvh-6.5rem)] flex flex-col lg:flex-row lg:overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+    <div className="lexora-workspace min-h-[calc(100dvh-5rem)] lg:h-[calc(100dvh-5rem)] flex flex-col lg:flex-row lg:overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)]">
       {/* Left Pane: Query Input, Scenarios & Agent Trace */}
-      <div className="w-full lg:w-[42%] border-b lg:border-b-0 lg:border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] flex flex-col lg:h-full lg:overflow-hidden">
+      <div className="w-full lg:w-[36%] border-b lg:border-b-0 lg:border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] flex flex-col lg:h-full lg:overflow-hidden">
         {/* Workspace Header */}
         <div className="px-4 py-3 border-b border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] shrink-0 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
@@ -153,11 +153,11 @@ export const AssistantView = ({ selectedScenarioQuery, onClearSelectedQuery }) =
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-sm font-bold tracking-tight truncate">Procedural Legal Agent</h1>
-                <Badge variant="success">Grounded</Badge>
+                <h1 className="text-sm font-bold tracking-tight truncate">Your legal question</h1>
+                <Badge variant="success">Source references</Badge>
               </div>
               <p className="text-xs text-[var(--text-muted)] truncate">
-                10-Step Statutory Synthesis & Conflict Engine
+                Describe what happened. Explore what comes next.
               </p>
             </div>
           </div>
@@ -174,7 +174,7 @@ export const AssistantView = ({ selectedScenarioQuery, onClearSelectedQuery }) =
         </div>
 
         {/* Scrollable Left Body */}
-        <div className="flex-1 overflow-y-auto p-4 space-y-4">
+        <div data-lenis-prevent className="flex-1 overflow-y-auto p-5 space-y-5">
           {showApiKeyInput && (
             <Card className="p-3.5 bg-[var(--bg-surface-subtle)]">
               <Input
@@ -192,7 +192,7 @@ export const AssistantView = ({ selectedScenarioQuery, onClearSelectedQuery }) =
           {/* Quick Preset Scenario Chips */}
           <div className="space-y-2">
             <span className="text-[11px] font-mono uppercase tracking-wider text-[var(--text-muted)] block">
-              Sample Case Scenarios
+              Try an example
             </span>
             <div className="flex flex-wrap gap-1.5">
               {presetScenarios.map((sc, idx) => (
@@ -216,7 +216,7 @@ export const AssistantView = ({ selectedScenarioQuery, onClearSelectedQuery }) =
           <Card className="p-4 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-                Factual Legal Query
+                Describe your situation
               </span>
               {query && (
                 <MagicButton variant="ghost" size="sm" icon={RotateCcw} onClick={handleReset}>
@@ -227,7 +227,7 @@ export const AssistantView = ({ selectedScenarioQuery, onClearSelectedQuery }) =
 
             <Textarea
               rows={5}
-              aria-label="Factual Legal Query"
+              aria-label="Describe your situation"
               value={query}
               error={validationError}
               onChange={(e) => {
@@ -240,7 +240,7 @@ export const AssistantView = ({ selectedScenarioQuery, onClearSelectedQuery }) =
                   handleExecuteQuery();
                 }
               }}
-              placeholder="State your factual situation: matter type, desired objective, jurisdiction, dates, available documents, and opposite parties..."
+              placeholder="What happened? Include your city, important dates, and what you would like to resolve."
             />
 
             <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
@@ -260,7 +260,7 @@ export const AssistantView = ({ selectedScenarioQuery, onClearSelectedQuery }) =
                 disabled={isLoading || !query.trim()}
                 icon={Search}
               >
-                {isLoading ? 'Analyzing Corpus...' : 'Run Legal Analysis'}
+                {isLoading ? 'Preparing your guidance…' : 'Get guidance'}
               </MagicButton>
             </div>
           </Card>
@@ -288,12 +288,15 @@ export const AssistantView = ({ selectedScenarioQuery, onClearSelectedQuery }) =
             </Card>
           )}
 
+          {response && <a href="#guidance-results" className="lexora-text-button lg:hidden">View your guidance ↓</a>}
           {/* Execution Trace */}
+          <details className="rounded-xl border border-[var(--border-subtle)] p-4"><summary className="cursor-pointer font-semibold text-sm">How your question is processed</summary>
           <AgentTrace
             steps={traceSteps}
             activeStepIndex={activeStepIndex}
             isRunning={isLoading}
           />
+          </details>
 
           {/* Statutory Grounding Notice */}
           <Card className="p-3.5 bg-[var(--bg-surface-subtle)] text-xs space-y-1">
@@ -306,7 +309,7 @@ export const AssistantView = ({ selectedScenarioQuery, onClearSelectedQuery }) =
       </div>
 
       {/* Right Pane: Live Dossier & Document Inspector */}
-      <div className="flex-1 lg:h-full lg:overflow-hidden p-3 sm:p-4 bg-[var(--bg-canvas)]">
+      <div id="guidance-results" tabIndex={-1} className="min-w-0 flex-1 lg:h-full lg:overflow-hidden p-3 sm:p-5 bg-[var(--bg-canvas)]">
         <DossierPane
           responseData={response}
           isLoading={isLoading}

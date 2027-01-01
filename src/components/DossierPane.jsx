@@ -34,7 +34,8 @@ export const DossierPane = ({ responseData, isLoading, onSelectScenario }) => {
 
   useEffect(() => {
     if (tabBodyRef.current) {
-      animatePanelEntrance(tabBodyRef.current, { yOffset: 6, scaleFrom: 1, duration: 220 });
+      const animation = animatePanelEntrance(tabBodyRef.current, { yOffset: 6, scaleFrom: 1, duration: 220 });
+      return () => animation?.revert();
     }
   }, [activeTab]);
 
@@ -73,10 +74,10 @@ export const DossierPane = ({ responseData, isLoading, onSelectScenario }) => {
             </div>
             <div className="space-y-1.5">
               <h2 className="text-lg font-bold tracking-tight text-[var(--text-primary)]">
-                Procedural Legal Dossier Workspace
+                A clearer next step starts here
               </h2>
               <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
-                Submit dispute facts on the left to generate a verified 10-step dossier, interactive document checklist, statutory conflict audit, and court-ready legal notice.
+                Describe your situation to see practical steps, supporting sources, a document checklist, and an editable notice draft.
               </p>
             </div>
           </div>
@@ -240,7 +241,7 @@ export const DossierPane = ({ responseData, isLoading, onSelectScenario }) => {
         role="tabpanel"
         id={`tabpanel-${activeTab}`}
         aria-labelledby={`tab-${activeTab}`}
-        className="flex-1 overflow-y-auto p-4 sm:p-5"
+        data-lenis-prevent tabIndex={0} className="lexora-reading flex-1 overflow-y-auto p-5 sm:p-7"
       >
         {activeTab === 'dossier' && (
           <ResponseRenderer

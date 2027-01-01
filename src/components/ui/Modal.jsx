@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
+import { useDialogFocus } from './useDialogFocus.js';
 import { X } from 'lucide-react';
 import { animatePanelEntrance } from '../../utils/motion.js';
 
@@ -19,14 +20,17 @@ export const Modal = ({
   children
 }) => {
   const panelRef = useRef(null);
-  const previousFocusRef = useRef(null);
+  useDialogFocus(isOpen, panelRef);
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
 
   useEffect(() => {
     if (!isOpen) return undefined;
 
-    previousFocusRef.current = document.activeElement;
+
+    let animation;
     if (panelRef.current) {
-      animatePanelEntrance(panelRef.current, { yOffset: 10, scaleFrom: 0.98, duration: 220 });
+      animation = animatePanelEntrance(panelRef.current, { yOffset: 10, scaleFrom: 0.98, duration: 220 });
       const firstFocusable = panelRef.current.querySelector(
         'input, select, textarea, button:not([disabled]), [tabindex]:not([tabindex="-1"])'
       );
@@ -36,23 +40,23 @@ export const Modal = ({
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
         e.preventDefault();
-        onClose();
+        closeRef.current();
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
-      if (previousFocusRef.current && typeof previousFocusRef.current.focus === 'function') {
-        previousFocusRef.current.focus();
-      }
+      animation?.revert();
+
     };
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   if (!isOpen || typeof document === 'undefined') return null;
 
   return createPortal(
     <div
+      data-lenis-prevent
       className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center bg-slate-950/75 backdrop-blur-xs p-4"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
@@ -60,6 +64,7 @@ export const Modal = ({
     >
       <div
         ref={panelRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
@@ -91,7 +96,7 @@ export const Modal = ({
               type="button"
               onClick={onClose}
               aria-label="Close modal"
-              className="p-1.5 rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface)] transition-colors shrink-0 cursor-pointer"
+              className="min-h-11 min-w-11 flex items-center justify-center rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface)] transition-colors shrink-0 cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>

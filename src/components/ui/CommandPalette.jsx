@@ -9,6 +9,7 @@ import {
   Moon,
   ArrowRight
 } from 'lucide-react';
+import { useDialogFocus } from './useDialogFocus.js';
 import { useTheme } from '../../context/ThemeContext.jsx';
 import { ragEngine } from '../../services/ragEngine.js';
 import { animatePanelEntrance } from '../../utils/motion.js';
@@ -23,6 +24,7 @@ export const CommandPalette = ({ isOpen, onOpen, onClose, onSelectScenario, onNa
   const [selectedIndex, setSelectedIndex] = useState(0);
   const dialogRef = useRef(null);
   const inputRef = useRef(null);
+  useDialogFocus(isOpen, dialogRef);
 
   const docCount = ragEngine.getAllDocuments().length;
 
@@ -147,7 +149,9 @@ export const CommandPalette = ({ isOpen, onOpen, onClose, onSelectScenario, onNa
     if (isOpen) {
       setQuery('');
       if (dialogRef.current) {
-        animatePanelEntrance(dialogRef.current, { yOffset: 10, scaleFrom: 0.98, duration: 200 });
+        const animation = animatePanelEntrance(dialogRef.current, { yOffset: 10, scaleFrom: 0.98, duration: 200 });
+        inputRef.current?.focus();
+        return () => animation?.revert();
       }
       inputRef.current?.focus();
     }
@@ -173,7 +177,7 @@ export const CommandPalette = ({ isOpen, onOpen, onClose, onSelectScenario, onNa
       } else if (e.key === 'ArrowUp') {
         e.preventDefault();
         setSelectedIndex((prev) => (prev - 1 + (filteredActions.length || 1)) % (filteredActions.length || 1));
-      } else if (e.key === 'Enter') {
+      } else if (e.key === 'Enter' && document.activeElement === inputRef.current) {
         e.preventDefault();
         filteredActions[selectedIndex]?.onRun();
       }
@@ -183,10 +187,15 @@ export const CommandPalette = ({ isOpen, onOpen, onClose, onSelectScenario, onNa
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onOpen, onClose, selectedIndex, filteredActions]);
 
+  useEffect(() => {
+    if (isOpen) dialogRef.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
+  }, [isOpen, selectedIndex]);
+
   if (!isOpen) return null;
 
   return (
     <div
+      data-lenis-prevent
       className="fixed inset-0 z-[var(--z-modal)] flex items-start justify-center pt-16 sm:pt-20 p-4 bg-slate-950/70 backdrop-blur-xs"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
@@ -194,6 +203,7 @@ export const CommandPalette = ({ isOpen, onOpen, onClose, onSelectScenario, onNa
     >
       <div
         ref={dialogRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-label="Lexora Command Palette"
@@ -205,24 +215,30 @@ export const CommandPalette = ({ isOpen, onOpen, onClose, onSelectScenario, onNa
           <Search className="w-4 h-4 text-[var(--accent-primary)] shrink-0" aria-hidden="true" />
           <input
             ref={inputRef}
+            role="combobox"
+            aria-expanded={isOpen}
+            aria-controls="lexora-shortcut-results"
+            aria-activedescendant={filteredActions[selectedIndex] ? `shortcut-${filteredActions[selectedIndex].id}` : undefined}
+            aria-autocomplete="list"
             type="text"
-            aria-label="Search commands, statutes, or scenarios"
+            aria-label="Search shortcuts and example questions"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Type a command, statute, or scenario..."
+            placeholder="Find a shortcut or example question..."
             className="w-full bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none font-sans"
           />
           <button
             type="button"
             onClick={onClose}
-            className="px-1.5 py-0.5 text-[11px] font-mono rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+            aria-label="Close shortcuts"
+            className="min-h-11 px-3 text-xs font-mono rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
           >
             ESC
           </button>
         </div>
 
         {/* Action List */}
-        <div role="listbox" aria-label="Available commands" className="flex-1 overflow-y-auto p-2 space-y-1">
+        <div id="lexora-shortcut-results" role="listbox" aria-label="Available commands" className="flex-1 overflow-y-auto p-2 space-y-1">
           {filteredActions.length === 0 ? (
             <div className="p-8 text-center text-xs text-[var(--text-muted)] font-mono">
               No matching legal procedures or commands found.
@@ -234,6 +250,7 @@ export const CommandPalette = ({ isOpen, onOpen, onClose, onSelectScenario, onNa
               return (
                 <button
                   key={action.id}
+                  id={`shortcut-${action.id}`}
                   type="button"
                   role="option"
                   aria-selected={isSelected}
@@ -281,7 +298,7 @@ export const CommandPalette = ({ isOpen, onOpen, onClose, onSelectScenario, onNa
             <span>↑↓ to navigate</span>
             <span>↵ to select</span>
           </div>
-          <span>Lexora Command Kernel</span>
+          <span>Lexora shortcuts</span>
         </div>
       </div>
     </div>

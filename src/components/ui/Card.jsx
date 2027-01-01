@@ -13,7 +13,7 @@ const BADGE_VARIANTS = {
  */
 export const Badge = ({ children, variant = 'neutral', className = '' }) => (
   <span
-    className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-sm border text-[11px] font-mono font-semibold ${BADGE_VARIANTS[variant] || BADGE_VARIANTS.neutral} ${className}`}
+    className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border text-xs font-semibold ${BADGE_VARIANTS[variant] || BADGE_VARIANTS.neutral} ${className}`}
   >
     {children}
   </span>
@@ -48,7 +48,7 @@ export const Skeleton = ({ className = '' }) => (
 export const DossierSkeleton = () => (
   <div
     role="status"
-    aria-label="Synthesizing procedural legal dossier"
+    aria-label="Preparing your legal guidance"
     className="h-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 space-y-5 overflow-hidden"
   >
     <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--border-subtle)]">

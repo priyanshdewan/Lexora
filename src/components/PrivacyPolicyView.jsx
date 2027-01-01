@@ -4,7 +4,7 @@ import { Badge, Card } from './ui/Card.jsx';
 
 export const PrivacyPolicyView = () => {
   return (
-    <article className="max-w-3xl mx-auto px-4 sm:px-6 py-10 space-y-8 text-[var(--text-primary)]">
+    <article className="lexora-reading max-w-3xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-8 text-[var(--text-primary)]">
       <header className="border-b border-[var(--border-subtle)] pb-6 space-y-3">
         <Badge variant="accent" className="px-3 py-1 tracking-wide uppercase">
           <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
